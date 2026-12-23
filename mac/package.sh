@@ -34,8 +34,10 @@ for spec in VST3:vst3:VST3 AU:component:Components; do
   plutil -lint "$bundle/Contents/Info.plist"
   sign "$bundle"
   codesign --verify --deep --strict "$bundle"
+  if [[ $(uname -m) == arm64 ]]; then
   for f in ffmpeg ffprobe; do "$helpers/$f" -version >/dev/null; done
   for f in spotdl yt-dlp; do "$helpers/$f" --version; done
+  fi
   ditto "$bundle" "$stage/$dir/$name"
   pkgbuild --root "$stage/$dir" --analyze "$stage/$dir.plist"
   /usr/libexec/PlistBuddy -c 'Set :0:BundleIsRelocatable false' "$stage/$dir.plist"

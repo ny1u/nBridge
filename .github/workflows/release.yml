@@ -5,13 +5,13 @@ on:
       platform:
         description: Target
         type: choice
-        options: [windows, macos, both]
+        options: [windows, macos, both, macos-cross]
         default: windows
 permissions:
   contents: read
 jobs:
   windows:
-    if: inputs.platform != 'macos'
+    if: inputs.platform == 'windows' || inputs.platform == 'both'
     runs-on: windows-2022
     timeout-minutes: 45
     defaults:
@@ -55,8 +55,9 @@ jobs:
           if-no-files-found: error
   macos:
     if: inputs.platform != 'windows'
-    runs-on: macos-15
+    runs-on: ${{ inputs.platform == 'macos-cross' && 'macos-15-intel' || 'macos-15' }}
     env:
+      CROSS_ARM64: ${{ inputs.platform == 'macos-cross' && '1' || '0' }}
       MACOSX_DEPLOYMENT_TARGET: "14.0"
     timeout-minutes: 55
     steps:
@@ -67,7 +68,10 @@ jobs:
         id: helpers
         with:
           path: build/tools
-          key: mac-helpers-v1-${{ hashFiles('mac/dependencies.sh') }}
+          key: mac-helpers-v2-${{ runner.arch }}-${{ hashFiles('mac/dependencies.sh') }}
+      - name: Compile and validate universal plug-ins on Intel
+        if: inputs.platform == 'macos-cross'
+        run: bash mac/cross.sh
       - name: Build native media tools
         if: steps.helpers.outputs.cache-hit != 'true'
         run: bash mac/dependencies.sh
@@ -77,11 +81,14 @@ jobs:
           path: build/tools
           key: ${{ steps.helpers.outputs.cache-primary-key }}
       - run: bash mac/build.sh
+        if: inputs.platform != 'macos-cross'
+      - run: bash mac/package.sh
+        if: inputs.platform == 'macos-cross' 
       - name: Limit stored artifact size
         run: test "$(du -sk Release/macOS-arm64 | cut -f1)" -lt 440000
       - uses: actions/upload-artifact@v4
         with:
-          name: nBridge-macOS-arm64
+          name: nBridge-macOS-arm64-${{ runner.arch }}
           retention-days: 1
           path: Release/macOS-arm64/
           if-no-files-found: error
