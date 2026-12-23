@@ -1,0 +1,70 @@
+# Build trees and CMake caches
+build/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+CMakeUserPresets.json
+*.cmake.tmp
+
+# IDE/editor state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.opensdf
+*.sdf
+*.ipch
+
+# Compiler/linker intermediates and crash data
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.exp
+*.tlog
+*.log
+*.tmp
+*.bak
+*.old
+*.dmp
+*.mdmp
+*.cache
+*.orig
+*.rej
+
+# OS / scripting noise
+Thumbs.db
+.DS_Store
+__pycache__/
+*.pyc
+
+# Generated release outputs: publish these as GitHub Release assets, not commits
+dist/
+
+# Large third-party dependencies restored by scripts/Restore-Dependencies.ps1
+third_party/JUCE/
+Resources/bin/*.exe
+
+# Local dependency download scratch
+.deps/
+
+# Local release inputs, reports, media and private material
+.rollback/
+Release/
+*.zip
+*.tar
+*.wav
+*.flac
+*.mp3
+*.mp4
+*.mov
+*.mkv
+*.webm
+.env*
+*.p12
+*.p8
+*.pem
+*.key
+cookies*.txt

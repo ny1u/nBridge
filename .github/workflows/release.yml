@@ -1,0 +1,69 @@
+name: Build private release candidates
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target
+        type: choice
+        options: [windows, macos, both]
+        default: windows
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: inputs.platform != 'macos'
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./scripts/Restore-Dependencies.ps1
+      - run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - run: cmake --build build --config Release --parallel 2
+      - run: ./build/nBridgeTests_artefacts/Release/nBridgeTests.exe
+      - run: ./build/nBridgeMediaTest_artefacts/Release/nBridgeMediaTest.exe
+      - name: Package
+        run: |
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_0/innosetup-6.7.0.exe'
+          Invoke-WebRequest $url -OutFile build/inno.exe
+          if ((Get-FileHash build/inno.exe).Hash -ne 'f45c7d68d1e660cf13877ec36738a5179ce72a33414f9959d35e99b68c52a697') {throw 'Inno Setup hash'}
+          $p = Start-Process build/inno.exe -Wait -PassThru -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=D:\nbridge-inno'
+          if ($p.ExitCode) {throw 'Compiler setup failed'}
+          ./scripts/Package-Windows.ps1 -Compiler D:\nbridge-inno\ISCC.exe
+      - name: Install, update and remove on disposable runner
+        run: |
+          $setup = 'Release\Windows-x64\nBridge-Windows-x64-Setup.exe'
+          $prefs = "$env:APPDATA\nBridge\user-settings.xml"
+          New-Item -ItemType Directory -Force (Split-Path $prefs) | Out-Null
+          'profile-test' | Set-Content $prefs
+          foreach ($lang in 'ru','en') {
+            $p = Start-Process $setup -Wait -PassThru -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /LANG=$lang /DIR=D:\nbridge-test"
+            if ($p.ExitCode) {throw 'Setup failed'}
+          }
+          ./build/nBridgeVst3LoadTest_artefacts/Release/nBridgeVst3LoadTest.exe D:\nbridge-test\nBridge.vst3
+          if ($LASTEXITCODE) {throw 'Load failed'}
+          $p = Start-Process "$env:ProgramData\nBridge\Installer\unins000.exe" -Wait -PassThru -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+          if ($p.ExitCode -or (Test-Path D:\nbridge-test\nBridge.vst3) -or (Get-Content $prefs) -ne 'profile-test') {throw 'Uninstall failed'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nBridge-Windows-x64
+          path: Release/Windows-x64/
+          if-no-files-found: error
+  macos:
+    if: inputs.platform != 'windows'
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash mac/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nBridge-macOS-arm64
+          path: Release/macOS-arm64/
+          if-no-files-found: error

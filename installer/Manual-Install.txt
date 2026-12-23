@@ -1,0 +1,50 @@
+nBridge 1.1.0 — manual VST3 installation
+========================================
+
+Requirements: Windows 10 2004+ or Windows 11 (x64), a 64-bit VST3 DAW.
+Application capture is experimental before build 20348. Prefer System Audio on
+older Windows 10 builds. No Visual Studio, JUCE, CMake or Python is required.
+
+STANDARD INSTALLATION
+---------------------
+1. Close your DAW.
+2. Copy the complete nBridge.vst3 folder from this archive to:
+     C:\Program Files\Common Files\VST3\
+   Administrator rights are normally required.
+3. Verify this exact file exists:
+     C:\Program Files\Common Files\VST3\nBridge.vst3\Contents\x86_64-win\nBridge.vst3
+4. The Contents\Resources folder must also contain ffmpeg.exe, yt-dlp.exe,
+   spotdl.exe and their license texts. They are included in this archive.
+5. Start your DAW, rescan VST3 plug-ins and insert nBridge by ny1u.
+
+CUSTOM INSTALLATION
+-------------------
+1. Copy nBridge.vst3 to your chosen VST3 parent folder, for example:
+     D:\Audio\VST3\nBridge.vst3
+2. Add the PARENT folder (D:\Audio\VST3 in this example) to your DAW's VST3
+   scan paths. A custom folder is not necessarily scanned automatically.
+3. Rescan plug-ins. In FL Studio, use Options > Manage plugins, add the search
+   path if needed, then run Find plugins / verification for your version.
+4. Insert nBridge by ny1u. Restart the DAW if an older copy is still loaded.
+
+UPGRADE
+-------
+Close the DAW and replace the old nBridge.vst3 folder with the complete folder
+from the new archive. Do not rename the bundle or separate its Contents folder.
+
+REMOVAL
+-------
+Close the DAW and delete only the copied nBridge.vst3 folder. Your downloads,
+converted files, other plug-ins and DAW projects are untouched. Preferences
+and metadata cache in %APPDATA%\nBridge are preserved; remove that folder
+manually only if you also want to erase them.
+
+MEDIA TOOLS
+-----------
+FFmpeg, yt-dlp and spotDL are included; no separate installation is required.
+MP4 to MP3 works locally. Link Import needs internet access and public source
+content. Spotify audio itself is never downloaded or decrypted.
+
+The alternative branded installer is nBridge-Windows-x64-Setup.exe. It also
+supports a custom VST3 folder and creates a Windows Apps uninstall entry.
+

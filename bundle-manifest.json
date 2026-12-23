@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "product": "nBridge",
+  "vendor": "ny1u",
+  "version": "1.1.0",
+  "bundleId": "com.nbridge.audiobridge",
+  "manufacturerCode": "Nbrg",
+  "pluginCode": "Nbr1",
+  "parameters": [
+    "gain"
+  ],
+  "vst3ClassId": "ABCDEF019182FAEB4E6272674E627231",
+  "components": [
+    {
+      "platform": "Windows",
+      "architecture": "x64",
+      "format": "VST3",
+      "status": "local-candidate",
+      "minBuild": 19041,
+      "package": "nBridge-Windows-x64-Setup.exe",
+      "archive": "nBridge-Windows-x64-VST3.zip",
+      "root": "%CommonProgramFiles%/VST3",
+      "bundle": "nBridge.vst3",
+      "installerAppId": "{7E4A3F6D-2C85-4E19-9C60-4C2F9D4C6A11}"
+    },
+    {
+      "platform": "macOS",
+      "architecture": "arm64",
+      "format": "VST3",
+      "status": "unverified",
+      "minVersion": "14.0",
+      "package": "nBridge-macOS-arm64.pkg",
+      "archive": "nBridge-macOS-arm64-VST3.zip",
+      "root": "/Library/Audio/Plug-Ins/VST3",
+      "bundle": "nBridge.vst3",
+      "packageId": "audio.ny1u.nbridge.pkg.VST3"
+    },
+    {
+      "platform": "macOS",
+      "architecture": "arm64",
+      "format": "AU",
+      "status": "unverified",
+      "minVersion": "14.0",
+      "package": "nBridge-macOS-arm64.pkg",
+      "archive": "nBridge-macOS-arm64-AU.zip",
+      "root": "/Library/Audio/Plug-Ins/Components",
+      "bundle": "nBridge.component",
+      "packageId": "audio.ny1u.nbridge.pkg.Components"
+    }
+  ]
+}
