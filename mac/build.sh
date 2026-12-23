@@ -1,12 +1,13 @@
 #!/bin/bash
 set -euo pipefail
+trap 'echo "Failed in $0 at line $LINENO"' ERR
 [[ $(uname -m) == arm64 ]]
 export MACOSX_DEPLOYMENT_TARGET=14.0
 if [[ ! -e third_party/JUCE ]]; then
   git clone -q --depth 1 --branch 8.0.4 https://github.com/juce-framework/JUCE.git third_party/JUCE
 fi
 [[ $(git -C third_party/JUCE rev-parse HEAD) == 51d11a2be6d5c97ccf12b4e5e827006e19f0555a ]]
-bash mac/dependencies.sh
+if [[ ! -x build/tools/ffprobe ]]; then bash mac/dependencies.sh; fi
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0
 cmake --build build --parallel 3 --target nBridge_VST3 nBridge_AU nBridgeTests nBridgeMediaTest nBridgeVst3LoadTest nBridgeMacCaptureTest
 bash mac/package.sh

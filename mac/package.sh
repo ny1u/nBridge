@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+trap 'echo "Failed in $0 at line $LINENO"' ERR
 out="$PWD/build/nBridge_artefacts/Release"
 dest="$PWD/Release/macOS-arm64"
 stage=$(mktemp -d)
@@ -22,7 +23,7 @@ for spec in VST3:vst3:VST3 AU:component:Components; do
   cp Resources/fonts/OFL.txt Resources/bin/{yt-dlp-LICENSE,spotdl-LICENSE,GPLv3}.txt THIRD_PARTY_NOTICES.md build/tools/{COPYING.LGPLv2.1,codec-versions.txt} "$resources/"
   cp build/tools/{ffmpeg,ffprobe,spotdl,yt-dlp} "$helpers/"
   for f in "$helpers"/* "$bundle/Contents/MacOS/nBridge"; do
-    lipo -verify_arch arm64 "$f"
+    lipo "$f" -verify_arch arm64
     otool -arch arm64 -L "$f"
     if otool -arch arm64 -L "$f" | tail -n +2 | grep -Ev '^[[:space:]]+(/System/Library/|/usr/lib/)'; then
       echo "Unexpected dependency $f"; exit 1

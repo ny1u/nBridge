@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+trap 'echo "Failed in $0 at line $LINENO"' ERR
 [[ $(uname -m) == arm64 ]]
 export NBRIDGE_USER_SETTINGS_FILE="$PWD/build/validation-preferences.xml"
 out="$PWD/build/nBridge_artefacts/Release"
@@ -26,7 +27,7 @@ curl -fLsS --retry 3 https://github.com/Tracktion/pluginval/releases/download/v1
 echo "3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f  build/pluginval.zip" | shasum -a 256 -c -
 ditto -x -k build/pluginval.zip build/pluginval
 pv=$(find build/pluginval -path '*/Contents/MacOS/pluginval' -type f | head -1)
-lipo -verify_arch arm64 "$pv"
+lipo "$pv" -verify_arch arm64
 "$pv" --strictness-level 5 --validate "$vst"
 git clone --quiet --no-checkout https://github.com/steinbergmedia/vst3sdk.git build/sdk
 git -C build/sdk checkout -q 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96

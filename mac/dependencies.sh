@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+trap 'echo "Failed in $0 at line $LINENO"' ERR
 [[ $(uname -m) == arm64 ]]
 mkdir -p build/tools build/src
 tools="$PWD/build/tools"
@@ -7,7 +8,7 @@ fetch() {
   curl --fail --location --retry 3 "$1" -o "$tools/$2"
   echo "$3  $tools/$2" | shasum -a 256 -c -
   chmod +x "$tools/$2"
-  lipo -verify_arch arm64 "$tools/$2"
+  lipo "$tools/$2" -verify_arch arm64
 }
 fetch https://github.com/spotDL/spotify-downloader/releases/download/v4.6.0/spotdl-4.6.0-darwin spotdl 957bb335e773ab67fc7a65574b0465ad828849944025a84cdfc9466a4336e3bb
 fetch https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp_macos yt-dlp 1f5896e8d8f6a29c97ce1b9831923284cbe852d086a52b9d7286065e5bbed619
@@ -35,7 +36,7 @@ cd ffmpeg
 make -j3 ffmpeg ffprobe > compile.log
 cp ffmpeg ffprobe COPYING.LGPLv2.1 "$tools/"
 for name in ffmpeg ffprobe yt-dlp spotdl; do
-  lipo -verify_arch arm64 "$tools/$name"
+  lipo "$tools/$name" -verify_arch arm64
   case "$name" in
     ff*) "$tools/$name" -version >/dev/null ;;
     *) "$tools/$name" --version >/dev/null ;;
