@@ -55,16 +55,27 @@ jobs:
           if-no-files-found: error
   macos:
     if: inputs.platform != 'windows'
-    runs-on: macos-15
+    runs-on: macos-26
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: helpers
         with:
           path: build/tools
           key: mac-helpers-v1-${{ hashFiles('mac/dependencies.sh') }}
+      - name: Build native media tools
+        if: steps.helpers.outputs.cache-hit != 'true'
+        run: bash mac/dependencies.sh
+      - uses: actions/cache/save@v4
+        if: steps.helpers.outputs.cache-hit != 'true'
+        with:
+          path: build/tools
+          key: ${{ steps.helpers.outputs.cache-primary-key }}
       - run: bash mac/build.sh
       - name: Limit stored artifact size
         run: test "$(du -sk Release/macOS-arm64 | cut -f1)" -lt 440000
