@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 trap 'echo "Failed in $0 at line $LINENO"' ERR
-[[ $(uname -m) == arm64 ]]
+arch="${NBRIDGE_TEST_ARCH:-arm64}"
+[[ $(uname -m) == "$arch" ]]
 export NBRIDGE_USER_SETTINGS_FILE="$PWD/build/validation-preferences.xml"
 out="$PWD/build/nBridge_artefacts/Release"
 vst="$out/VST3/nBridge.vst3"
@@ -46,14 +47,14 @@ if [[ "$group" == all || "$group" == pluginval ]]; then
   echo "3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f  build/pluginval.zip" | shasum -a 256 -c -
   ditto -x -k build/pluginval.zip build/pluginval
   pv=$(find build/pluginval -path '*/Contents/MacOS/pluginval' -type f | head -1)
-  lipo "$pv" -verify_arch arm64
+  lipo "$pv" -verify_arch "$arch"
   "$pv" --strictness-level 5 --validate "$vst"
 fi
 if [[ "$group" == all || "$group" == steinberg ]]; then
   git clone --quiet --no-checkout https://github.com/steinbergmedia/vst3sdk.git build/sdk
   git -C build/sdk checkout -q 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
   git -C build/sdk submodule update --init --depth 1 base cmake pluginterfaces public.sdk
-  cmake -S build/sdk -B build/sdk-out -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
+  cmake -S build/sdk -B build/sdk-out -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="$arch" \
     -DSMTG_ENABLE_VSTGUI_SUPPORT=OFF -DSMTG_ENABLE_VST3_PLUGIN_EXAMPLES=OFF -DSMTG_CREATE_PLUGIN_LINK=OFF
   cmake --build build/sdk-out --target validator -j3
   "$(find build/sdk-out -type f -name validator | head -1)" "$vst"

@@ -5,7 +5,7 @@ on:
       platform:
         description: Target
         type: choice
-        options: [windows, macos, both, macos-cross, macos-check]
+        options: [windows, macos, both, macos-cross, macos-check, macos-intel-check]
         default: windows
       source_run:
         description: Private macos-cross run ID for macos-check only
@@ -58,7 +58,7 @@ jobs:
           path: Release/Windows-x64/
           if-no-files-found: error
   macos:
-    if: inputs.platform != 'windows' && inputs.platform != 'macos-check'
+    if: inputs.platform != 'windows' && inputs.platform != 'macos-check' && inputs.platform != 'macos-intel-check'
     runs-on: ${{ inputs.platform == 'macos-cross' && 'macos-15-intel' || 'macos-15' }}
     env:
       CROSS_ARM64: ${{ inputs.platform == 'macos-cross' && '1' || '0' }}
@@ -171,3 +171,53 @@ jobs:
       - name: Validate VST3 with Steinberg SDK
         if: "!cancelled() && steps.unpack.outcome == 'success'"
         run: bash mac/validate.sh steinberg
+
+  validate-intel:
+    if: inputs.platform == 'macos-intel-check' && github.event.repository.private
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    env:
+      NBRIDGE_TEST_ARCH: x86_64
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        id: universal
+        with:
+          fail-on-cache-miss: true
+          path: |
+            build/nBridge_artefacts/Release
+            build/nBridgeVst3LoadTest_artefacts/Release
+            build/nBridgeTests_artefacts/Release
+          key: mac-plugins-v1-${{ hashFiles('Source/**', 'Tests/**', 'Resources/**', 'CMakeLists.txt', 'mac/cross.sh') }}
+      - name: Test core and state recall
+        run: bash mac/validate.sh hosts
+      - name: Check VST3 host with leaks
+        if: "!cancelled() && steps.universal.outcome == 'success'"
+        run: bash mac/validate.sh leaks
+      - name: Validate AU
+        if: "!cancelled() && steps.universal.outcome == 'success'"
+        run: bash mac/validate.sh au
+      - name: Validate VST3 with pluginval
+        if: "!cancelled() && steps.universal.outcome == 'success'"
+        run: bash mac/validate.sh pluginval
+      - name: Validate VST3 with Steinberg SDK
+        if: "!cancelled() && steps.universal.outcome == 'success'"
+        run: bash mac/validate.sh steinberg
+      - name: Compile capture and media tests
+        if: "!cancelled() && steps.universal.outcome == 'success'"
+        id: hosts
+        run: bash mac/build.sh intel-tests
+      - name: Check capture permission and stream
+        if: "!cancelled() && steps.hosts.outcome == 'success'"
+        run: bash mac/validate.sh capture
+      - name: Test Media Tools against Intel FFmpeg
+        if: "!cancelled() && steps.hosts.outcome == 'success'"
+        run: |
+          set -eo pipefail
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          cp "$(command -v ffmpeg)" build/nBridgeMediaTest_artefacts/Release/
+          build/nBridgeMediaTest_artefacts/Release/nBridgeMediaTest | tee build/media.log
+          ! grep -q 'SKIP:' build/media.log || exit 1
