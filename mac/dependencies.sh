@@ -18,24 +18,29 @@ mkdir -p "$prefix/lib/pkgconfig" "$prefix/include"
 brew list --versions pkgconf >/dev/null || brew install pkgconf
 flags=()
 if [[ "${CROSS_ARM64:-0}" == 1 ]]; then
-  flags=(--enable-cross-compile --arch=arm64 --target-os=darwin --cc="clang -arch arm64" --cxx="clang++ -arch arm64" --extra-ldflags="-arch arm64")
-  for dep in lame opus; do
-    brew fetch --bottle-tag=arm64_sequoia "$dep"
-    archive=$(brew --cache --bottle-tag=arm64_sequoia "$dep")
-    tar -xf "$archive" -C "$prefix" --strip-components=2
-    basename "$archive" >> "$tools/codec-versions.txt"
-  done
-  sed -i '' "s|^prefix=.*|prefix=$prefix|" "$prefix/lib/pkgconfig/opus.pc"
-  find "$prefix/lib" -name '*.dylib' -exec mv {} "$PWD/build/src/" \;
-else
-  for dep in lame opus; do
-    brew list --versions "$dep" >/dev/null || brew install "$dep"
-  done
-  cp "$(brew --prefix lame)/lib/libmp3lame.a" "$(brew --prefix opus)/lib/libopus.a" "$prefix/lib/"
-  cp -R "$(brew --prefix lame)/include/lame" "$(brew --prefix opus)/include/opus" "$prefix/include/"
-  sed "s|^prefix=.*|prefix=$prefix|" "$(brew --prefix opus)/lib/pkgconfig/opus.pc" > "$prefix/lib/pkgconfig/opus.pc"
-  brew list --versions lame opus > "$tools/codec-versions.txt"
+  flags=(--enable-cross-compile --arch=aarch64 --target-os=darwin --cc="clang -arch arm64" --cxx="clang++ -arch arm64" --extra-ldflags="-arch arm64")
 fi
+build_codec() (
+  name=$1
+  mkdir -p "build/src/$name"
+  cd "build/src/$name"
+  curl -fsSL --retry 3 "$2" -o source.tar.gz
+  echo "$3  source.tar.gz" | shasum -a 256 -c -
+  tar -xzf source.tar.gz --strip-components=1
+  shift 3
+  CC="clang -arch arm64" CXX="clang++ -arch arm64" ./configure --prefix="$prefix" \
+    --build="$(uname -m | sed 's/arm64/aarch64/')-apple-darwin" --host=aarch64-apple-darwin \
+    --disable-shared --enable-static "$@" > configure.log || { tail -30 config.log; exit 1; }
+  make -j3 > compile.log
+  make install > install.log
+  echo "$name" >> "$tools/codec-versions.txt"
+)
+: > "$tools/codec-versions.txt"
+build_codec lame-3.100 https://deb.debian.org/debian/pool/main/l/lame/lame_3.100.orig.tar.gz \
+  ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e --disable-frontend --disable-decoder
+build_codec opus-1.5.2 https://downloads.xiph.org/releases/opus/opus-1.5.2.tar.gz \
+  65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1 --disable-extra-programs --disable-doc
+for lib in "$prefix"/lib/*.a; do lipo "$lib" -verify_arch arm64; done
 export PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig"
 unset PKG_CONFIG_PATH
 cd build/src
@@ -46,7 +51,7 @@ cd ffmpeg
 [[ $(git rev-parse HEAD) == 74e4393595cf2b5857f0da925c4e0dd74ea306e5 ]]
 ./configure ${flags[@]+"${flags[@]}"} --disable-autodetect --disable-shared --enable-static --disable-doc --disable-debug \
   --disable-ffplay --enable-libmp3lame --enable-libopus --enable-zlib \
-  --extra-cflags="-I$prefix/include" --extra-ldflags="-L$prefix/lib" > configure-output.log
+  --extra-cflags="-I$prefix/include" --extra-ldflags="-L$prefix/lib" > configure-output.log || { tail -20 configure-output.log; tail -30 ffbuild/config.log; exit 1; }
 make -j3 ffmpeg ffprobe > compile.log
 cp ffmpeg ffprobe COPYING.LGPLv2.1 "$tools/"
 for name in ffmpeg ffprobe yt-dlp spotdl; do
