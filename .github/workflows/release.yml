@@ -5,8 +5,12 @@ on:
       platform:
         description: Target
         type: choice
-        options: [windows, macos, both, macos-cross]
+        options: [windows, macos, both, macos-cross, macos-check]
         default: windows
+      source_run:
+        description: Private macos-cross run ID for macos-check only
+        type: string
+        required: false
 permissions:
   contents: read
 jobs:
@@ -54,7 +58,7 @@ jobs:
           path: Release/Windows-x64/
           if-no-files-found: error
   macos:
-    if: inputs.platform != 'windows'
+    if: inputs.platform != 'windows' && inputs.platform != 'macos-check'
     runs-on: ${{ inputs.platform == 'macos-cross' && 'macos-15-intel' || 'macos-15' }}
     env:
       CROSS_ARM64: ${{ inputs.platform == 'macos-cross' && '1' || '0' }}
@@ -112,3 +116,58 @@ jobs:
           retention-days: 1
           path: Release/macOS-arm64/
           if-no-files-found: error
+
+  validate:
+    if: inputs.platform == 'macos-check' && github.event.repository.private
+    runs-on: macos-15
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+          name: nBridge-macOS-arm64-X64
+          path: Release/macOS-arm64
+      - name: Verify the exact release archives and Installer choices
+        id: unpack
+        run: |
+          set -euo pipefail
+          [[ $(uname -m) == arm64 ]]
+          (cd Release/macOS-arm64 && shasum -a 256 -c SHA256SUMS.txt)
+          prefix=Release/macOS-arm64/nBridge-macOS-arm64
+          out=build/nBridge_artefacts/Release
+          for format in VST3 AU; do
+            ditto -x -k "$prefix-$format.zip" "$out/$format"
+            codesign --verify --deep --strict "$out/$format"/nBridge.*
+          done
+          installer -showChoicesXML -pkg "$prefix.pkg" -target / > build/choices.xml
+      - name: Compile native test hosts
+        id: hosts
+        run: bash mac/build.sh tests
+      - name: Test core and state recall
+        if: "!cancelled() && steps.hosts.outcome == 'success'"
+        run: bash mac/validate.sh hosts
+      - name: Check VST3 host with leaks
+        if: "!cancelled() && steps.hosts.outcome == 'success'"
+        run: bash mac/validate.sh leaks
+      - name: Test Media Tools
+        if: "!cancelled() && steps.hosts.outcome == 'success'"
+        run: bash mac/validate.sh media
+      - name: Check capture permission and stream
+        if: "!cancelled() && steps.hosts.outcome == 'success'"
+        run: bash mac/validate.sh capture
+      - name: Validate AU
+        if: "!cancelled() && steps.unpack.outcome == 'success'"
+        run: bash mac/validate.sh au
+      - name: Validate VST3 with pluginval
+        if: "!cancelled() && steps.unpack.outcome == 'success'"
+        run: bash mac/validate.sh pluginval
+      - name: Validate VST3 with Steinberg SDK
+        if: "!cancelled() && steps.unpack.outcome == 'success'"
+        run: bash mac/validate.sh steinberg
