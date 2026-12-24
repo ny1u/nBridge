@@ -1,4 +1,4 @@
-# nBridge 1.1.0 от ny1u
+# nBridge 1.0.0 от ny1u
 
 [English](README.md) · [Сборка](BUILD.md) · [Установка](INSTALL.md) · [Статус релиза](RELEASE.md)
 
@@ -27,4 +27,4 @@ nBridge передаёт системный звук или звук одног�
 
 ## Сборка и лицензирование
 
-В Windows выполните scripts/Restore-Dependencies.ps1, затем команды из BUILD.md. На Mac с Xcode, CMake и Homebrew команда bash mac/build.sh готовит обе сборки и пакеты. Для публикации требуется решение автора по лицензии и проверка прав на распространение зависимостей. См. [сторонние компоненты](THIRD_PARTY_NOTICES.md).
+В Windows выполните scripts/Restore-Dependencies.ps1, затем команды из BUILD.md. На Mac с Xcode, CMake и Homebrew команда bash mac/build.sh готовит обе сборки и пакеты. Код ny1u распространяется по [AGPL-3.0-only](LICENSE). При передаче сборок предоставляйте получателям полный соответствующий исходный код. См. [сторонние компоненты](THIRD_PARTY_NOTICES.md).

@@ -1,4 +1,6 @@
-# nBridge 1.1.0 release gates
+# nBridge 1.0.0 release gates
+
+Results for the earlier 1.1.0 candidate do not establish validation of the renumbered binaries.
 
 Local candidates only. Do not tag, publish, or grant redistribution rights before owner approval.
 
@@ -14,6 +16,6 @@ Test at least one real Apple Silicon Mac with both formats before distribution. 
 
 ## Publication
 
-Review THIRD_PARTY_NOTICES.md. Obtain owner approval for the project license and artwork, confirm JUCE and the bundled VST3 SDK license route, inventory all helper and codec dependencies and prepare matching source and notices for redistributable binaries. Keep the source archive separate from release binaries. Review the allowlist and hashes before publication. No credentials, signing keys, account cookies, test logs, build directories or local absolute developer paths belong in the repository.
+Review THIRD_PARTY_NOTICES.md. Apply AGPL-3.0-only to the original code, confirm artwork rights, inventory all helper and codec dependencies and prepare matching source and notices for redistributable binaries. Keep the source archive separate from release binaries. Review the allowlist and hashes before publication. No credentials, signing keys, account cookies, test logs, build directories or local absolute developer paths belong in the repository.
 
 The bundle component manifest describes installation destinations and product identity. Install each complete bundle without renaming it. Share no helper files or user settings across products. Keep macOS targets disabled in the shared installer until verified.

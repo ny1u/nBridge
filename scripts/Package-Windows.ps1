@@ -10,7 +10,7 @@ if (!$ArchiveOnly) {
 $bundle = (Resolve-Path 'dist\nBridge.vst3').Path
 $files = @(Get-ChildItem -LiteralPath $bundle -Recurse -File)
 $expected = @('x86_64-win/nBridge.vst3')
-$expected += 'FFmpeg-LICENSE.txt','ffmpeg.exe','GPLv3.txt','moduleinfo.json','OFL-GoogleSansFlex.txt','spotdl-LICENSE.txt','spotdl.exe','THIRD_PARTY_NOTICES.md','yt-dlp-LICENSE.txt','yt-dlp.exe' | ForEach-Object {"Resources/$_"}
+$expected += 'LICENSE','COPYING.txt','JUCE-LICENSE.txt','VST3-SDK-LICENSE.txt','FFmpeg-LICENSE.txt','ffmpeg.exe','GPLv3.txt','moduleinfo.json','OFL-GoogleSansFlex.txt','spotdl-LICENSE.txt','spotdl.exe','THIRD_PARTY_NOTICES.md','yt-dlp-LICENSE.txt','yt-dlp.exe' | ForEach-Object {"Resources/$_"}
 $contents = Join-Path $bundle 'Contents'
 $actual = $files | ForEach-Object {[IO.Path]::GetRelativePath($contents, $_.FullName).Replace('\','/')}
 if (Compare-Object $actual $expected) {throw 'Unexpected or missing bundle files'}

@@ -42,7 +42,7 @@ both prebuilt packages. MP4 to MP3 works locally. Link Import requires internet
 access and public source content; Spotify audio itself is never downloaded or
 decrypted. Preferences and media are preserved on uninstall.
 
-Project source licensing is still awaiting the author's decision; see
+Original code © 2026 ny1u, [AGPL-3.0-only](LICENSE). For dependency terms see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Build instructions are in
 [BUILD.md](BUILD.md), release steps in [RELEASE.md](RELEASE.md), and changes in
 [CHANGELOG.md](CHANGELOG.md).

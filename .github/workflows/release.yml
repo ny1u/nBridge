@@ -64,11 +64,12 @@ jobs:
           if-no-files-found: error
   macos:
     if: inputs.platform != 'windows' && inputs.platform != 'macos-check' && inputs.platform != 'macos-intel-check'
-    runs-on: ${{ inputs.platform == 'macos-cross' && 'macos-15-intel' || 'macos-15' }}
+    runs-on: ${{ inputs.platform == 'macos-cross' && 'macos-15-intel' || 'macos-26' }}
     env:
+      CMAKE_GENERATOR: Ninja
       CROSS_ARM64: ${{ inputs.platform == 'macos-cross' && '1' || '0' }}
       MACOSX_DEPLOYMENT_TARGET: "14.0"
-    timeout-minutes: 55
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
         with:
@@ -101,11 +102,18 @@ jobs:
       - name: Validate plug-ins on Intel and extract ARM64
         if: inputs.platform == 'macos-cross'
         run: bash mac/cross.sh test
+      - name: Restore previously verified ARM64 tools from the Intel cross-build
+        if: inputs.platform == 'macos' && steps.helpers.outputs.cache-hit != 'true'
+        id: previous
+        uses: actions/cache/restore@v4
+        with:
+          path: build/tools
+          key: mac-helpers-v2-X64-fb3714aef3fffe3f8965c89f1f183792def44345fb0432e24e444faab8e7eef4
       - name: Build native media tools
-        if: steps.helpers.outputs.cache-hit != 'true'
+        if: steps.helpers.outputs.cache-hit != 'true' && steps.previous.outputs.cache-hit != 'true'
         run: bash mac/dependencies.sh
       - uses: actions/cache/save@v4
-        if: steps.helpers.outputs.cache-hit != 'true'
+        if: steps.helpers.outputs.cache-hit != 'true' && steps.previous.outputs.cache-hit != 'true'
         with:
           path: build/tools
           key: ${{ steps.helpers.outputs.cache-primary-key }}

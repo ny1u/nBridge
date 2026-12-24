@@ -3,7 +3,7 @@
 ;   ISCC.exe installer\nBridge.iss
 
 #define MyAppName "nBridge"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "ny1u"
 
 [Setup]

@@ -12,7 +12,7 @@
 #include <cmath>
 
 #ifndef NBRIDGE_VERSION
- #define NBRIDGE_VERSION "1.1.0"
+ #define NBRIDGE_VERSION "1.0.0"
 #endif
 
 namespace nbridge

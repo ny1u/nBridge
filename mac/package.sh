@@ -20,7 +20,7 @@ for spec in VST3:vst3:VST3 AU:component:Components; do
   helpers="$bundle/Contents/Helpers"
   resources="$bundle/Contents/Resources"
   mkdir -p "$helpers" "$resources" "$stage/$dir"
-  cp Resources/fonts/OFL.txt Resources/bin/{yt-dlp-LICENSE,spotdl-LICENSE,GPLv3}.txt THIRD_PARTY_NOTICES.md build/tools/{COPYING.LGPLv2.1,codec-versions.txt} "$resources/"
+  cp LICENSE COPYING.txt JUCE-LICENSE.txt VST3-SDK-LICENSE.txt Resources/fonts/OFL.txt Resources/bin/{yt-dlp-LICENSE,spotdl-LICENSE,GPLv3}.txt THIRD_PARTY_NOTICES.md build/tools/{COPYING.LGPLv2.1,codec-versions.txt} "$resources/"
   cp build/tools/{ffmpeg,ffprobe,spotdl,yt-dlp} "$helpers/"
   for f in "$helpers"/* "$bundle/Contents/MacOS/nBridge"; do
     lipo "$f" -verify_arch arm64
@@ -53,7 +53,7 @@ PLIST
   plutil -lint "$stage/$dir.plist"
   pkgbuild --root "$stage/$dir" --component-plist "$stage/$dir.plist" \
     --install-location "/Library/Audio/Plug-Ins/$dir" --identifier "audio.ny1u.nbridge.pkg.$dir" \
-    --version 1.1.0 "$stage/pkg/$dir.pkg"
+    --version 1.0.0 "$stage/pkg/$dir.pkg"
   ditto -c -k --keepParent "$bundle" "$prefix-$format.zip"
   ditto -x -k "$prefix-$format.zip" "$stage/check"
   diff -r "$bundle" "$stage/check/$name"

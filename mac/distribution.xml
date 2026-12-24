@@ -17,6 +17,6 @@
           customLocation="/Library/Audio/Plug-Ins/Components" customLocationAllowAlternateVolumes="true">
     <pkg-ref id="audio.ny1u.nbridge.pkg.Components"/>
   </choice>
-  <pkg-ref id="audio.ny1u.nbridge.pkg.VST3" version="1.1.0" onConclusion="none">VST3.pkg</pkg-ref>
-  <pkg-ref id="audio.ny1u.nbridge.pkg.Components" version="1.1.0" onConclusion="none">Components.pkg</pkg-ref>
+  <pkg-ref id="audio.ny1u.nbridge.pkg.VST3" version="1.0.0" onConclusion="none">VST3.pkg</pkg-ref>
+  <pkg-ref id="audio.ny1u.nbridge.pkg.Components" version="1.0.0" onConclusion="none">Components.pkg</pkg-ref>
 </installer-gui-script>

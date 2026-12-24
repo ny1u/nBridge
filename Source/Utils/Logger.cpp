@@ -28,7 +28,7 @@ void AppLogger::write (const juce::String& message)
         if (file.getSize() > 2 * 1024 * 1024)
             file.deleteFile();
 
-        fileLogger = std::make_unique<juce::FileLogger> (file, "nBridge 1.1.0");
+        fileLogger = std::make_unique<juce::FileLogger> (file, "nBridge 1.0.0");
     }
 
     fileLogger->logMessage (message);

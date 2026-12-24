@@ -1,4 +1,4 @@
-nBridge 1.1.0
+nBridge 1.0.0
 VST3 audio bridge by ny1u
 =========================
 
@@ -24,7 +24,7 @@ necessarily discovered automatically. Administrator rights are required for
 the standard location. Close your DAW before installing or updating so it
 rescans the plug-in on the next start.
 
-A separate nBridge-1.1.0-Windows-Manual.zip is available for installation
+A separate nBridge-Windows-x64-VST3.zip is available for installation
 without running an installer. It contains the same bundle and manual setup
 instructions.
 

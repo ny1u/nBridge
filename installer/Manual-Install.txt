@@ -1,4 +1,4 @@
-nBridge 1.1.0 — manual VST3 installation
+nBridge 1.0.0 — manual VST3 installation
 ========================================
 
 Requirements: Windows 10 2004+ or Windows 11 (x64), a 64-bit VST3 DAW.

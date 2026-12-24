@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(nBridge VERSION 1.1.0 LANGUAGES C CXX)
+project(nBridge VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -113,7 +113,7 @@ target_compile_definitions(nBridge PRIVATE
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_REPORT_APP_USAGE=0
     JUCE_STRICT_REFCOUNTEDPOINTER=1
-    NBRIDGE_VERSION="1.1.0"
+    NBRIDGE_VERSION="${PROJECT_VERSION}"
 )
 
 target_link_libraries(nBridge PRIVATE
@@ -186,7 +186,7 @@ if(WIN32)
 install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/nBridge_artefacts/$<CONFIG>/VST3/nBridge.vst3"
         DESTINATION "."
         COMPONENT nBridge)
-install(FILES THIRD_PARTY_NOTICES.md
+install(FILES LICENSE COPYING.txt JUCE-LICENSE.txt VST3-SDK-LICENSE.txt THIRD_PARTY_NOTICES.md
         DESTINATION "nBridge.vst3/Contents/Resources" COMPONENT nBridge)
 install(FILES Resources/fonts/OFL.txt
         DESTINATION "nBridge.vst3/Contents/Resources"

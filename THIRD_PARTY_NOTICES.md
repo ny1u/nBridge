@@ -3,10 +3,7 @@
 nBridge uses the following third-party software and assets. Each dependency
 keeps its own license; inclusion here does not relicense it.
 
-**The license for nBridge's own source code has not yet been selected by the
-author. No `LICENSE` file is intentionally included yet. Do not describe the
-project as fully open source until that choice is made.** See the licensing
-decision required below.
+The original code is AGPL-3.0-only. See LICENSE and COPYING.txt. This build uses the AGPLv3 option for JUCE and GPLv3 for the bundled VST3 SDK. Each retains its own terms.
 
 ## JUCE 8.0.4
 
@@ -93,20 +90,3 @@ https://opus-codec.org/license/ and https://lame.sourceforge.io/.
 Keep all helper build recipes, matching source archives, relinkable materials
 where required, and notices for bundled Python runtimes and dependencies.
 This is a distribution checklist, not evidence that these obligations are met.
-
-## Licensing decision required before publication
-
-JUCE and the VST3 SDK impose different obligations from FFmpeg/yt-dlp/spotDL.
-The author must choose a compatible route; this document does not choose one:
-
-1. **Open-source AGPL route:** license the corresponding nBridge source under
-   terms compatible with JUCE's AGPLv3 option and use the VST3 SDK's GPLv3
-   alternative after checking the combined-work terms. Publish the complete
-   corresponding source and build instructions.
-2. **Commercial/proprietary route:** use an appropriate commercial JUCE licence
-   and obtain/review Steinberg's proprietary VST3 licence before publishing the
-   binary. A permissive licence for nBridge's own code alone does not remove
-   these third-party obligations.
-
-FFmpeg being an external process does not remove its LGPL notice/source
-obligations. Keep all bundled license texts with every binary release.

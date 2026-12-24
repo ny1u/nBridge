@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "nBridge",
   "vendor": "ny1u",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "bundleId": "com.nbridge.audiobridge",
   "manufacturerCode": "Nbrg",
   "pluginCode": "Nbr1",

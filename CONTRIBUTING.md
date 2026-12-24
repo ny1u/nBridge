@@ -42,9 +42,6 @@ credentials, restored `third_party/JUCE`, or `Resources/bin/*.exe`. The restore
 script recreates those large dependencies. Do not commit secrets or personal
 paths.
 
-## Licensing status
+## License
 
-The nBridge project's own source license has not yet been selected. Until the
-author adds a top-level `LICENSE`, submitting a change does not grant rights
-beyond those the author explicitly provides. Confirm the licensing decision and
-third-party obligations in `THIRD_PARTY_NOTICES.md` before public distribution.
+Contributions to original code must be compatible with AGPL-3.0-only. Preserve third-party notices.
