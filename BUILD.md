@@ -113,7 +113,20 @@ Never commit credentials. Validate tickets on a clean Mac before shipping.
 ## Private CI
 
 Use the Build private release candidates workflow on a private remote.
-Select windows, macos or both manually after checking the account's
-available minutes and spending cap. There are no automatic uploads on push.
-Artifacts are attached to the workflow run only. Signing credentials are
-not provisioned by this workflow.
+Check the account's remaining compute and storage allowance before dispatch.
+Select windows, macos (native Apple Silicon) or both. A push starts no jobs.
+Artifacts are attached to the workflow run only. No signing credentials are
+provisioned. The macOS artifact expires after one day.
+
+If Apple Silicon hosts are unavailable, select macos-cross. The Intel runner
+builds universal plug-ins, runs the core and VST3 smoke tests, then extracts
+only ARM64 for packaging. X64 in the artifact label identifies the runner.
+Use macos-intel-check while the universal build is cached to exercise the
+Intel slice, including auval, pluginval, Steinberg validator, state recall,
+leaks, capture preflight and local media conversion.
+
+To check the shipped ARM64 archives, select macos-check and supply the numeric
+run ID of a successful macos-cross build from this private repository in
+source_run. This uses a standard Apple Silicon runner and uploads no second
+copy. Run it before the source artifact expires. Intel tests cannot establish
+runtime behavior on Apple Silicon.
