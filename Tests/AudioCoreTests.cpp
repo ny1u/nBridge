@@ -37,12 +37,12 @@ public:
             for (size_t i = 0; i < input.size(); ++i)
                 input[i] = static_cast<float> (i);
 
-            expectEquals (fifo.write (input.data(), 256), 256u);
-            expectEquals (fifo.getAvailableFrames(), 256u);
+            expectEquals<juce::int64> (fifo.write (input.data(), 256), 256u);
+            expectEquals<juce::int64> (fifo.getAvailableFrames(), 256u);
 
             std::vector<float> output (512, -1.0f);
-            expectEquals (fifo.read (output.data(), 256), 256u);
-            expectEquals (fifo.getAvailableFrames(), 0u);
+            expectEquals<juce::int64> (fifo.read (output.data(), 256), 256u);
+            expectEquals<juce::int64> (fifo.getAvailableFrames(), 0u);
             for (size_t i = 0; i < 512; ++i)
                 expectEquals (output[i], input[i]);
         }
@@ -54,15 +54,15 @@ public:
             for (size_t i = 0; i < first.size(); ++i)
                 first[i] = static_cast<float> (i);
 
-            expectEquals (fifo.write (first.data(), 700), 700u);
+            expectEquals<juce::int64> (fifo.write (first.data(), 700), 700u);
             std::vector<float> discard (2400);
-            expectEquals (fifo.read (discard.data(), 600), 600u);
-            expectEquals (fifo.write (first.data(), 700), 700u);
-            expectEquals (fifo.getAvailableFrames(), 800u);
+            expectEquals<juce::int64> (fifo.read (discard.data(), 600), 600u);
+            expectEquals<juce::int64> (fifo.write (first.data(), 700), 700u);
+            expectEquals<juce::int64> (fifo.getAvailableFrames(), 800u);
 
             std::vector<float> output (1600);
-            expectEquals (fifo.read (output.data(), 800), 800u);
-            expectEquals (fifo.getAvailableFrames(), 0u);
+            expectEquals<juce::int64> (fifo.read (output.data(), 800), 800u);
+            expectEquals<juce::int64> (fifo.getAvailableFrames(), 0u);
         }
 
         beginTest ("Overflow does not overwrite queued data");
@@ -72,9 +72,9 @@ public:
             for (size_t i = 0; i < input.size(); ++i)
                 input[i] = static_cast<float> (i);
 
-            expectEquals (fifo.write (input.data(), 1000), 1000u);
-            expectEquals (fifo.write (input.data(), 100), 24u);
-            expectEquals (fifo.getAvailableFrames(), 1024u);
+            expectEquals<juce::int64> (fifo.write (input.data(), 1000), 1000u);
+            expectEquals<juce::int64> (fifo.write (input.data(), 100), 24u);
+            expectEquals<juce::int64> (fifo.getAvailableFrames(), 1024u);
         }
 
         beginTest ("Consumer-side backlog discard");
@@ -83,9 +83,9 @@ public:
             std::vector<float> input (600, 1.0f);
             fifo.write (input.data(), 600);
             fifo.discardOldest (100);
-            expectEquals (fifo.getAvailableFrames(), 500u);
+            expectEquals<juce::int64> (fifo.getAvailableFrames(), 500u);
             fifo.snapToWriter();
-            expectEquals (fifo.getAvailableFrames(), 0u);
+            expectEquals<juce::int64> (fifo.getAvailableFrames(), 0u);
         }
 
         beginTest ("Concurrent producer and consumer preserve sample order");
@@ -147,8 +147,8 @@ public:
             }
 
             producer.join();
-            expectEquals (mismatches.load(), 0u);
-            expectEquals (consumed.load(), 200000u);
+            expectEquals<juce::int64> (mismatches.load(), 0u);
+            expectEquals<juce::int64> (consumed.load(), 200000u);
         }
     }
 };
@@ -272,7 +272,7 @@ public:
             expect (converter.configure (&format));
             const auto* result = converter.convert (nullptr, 64);
             expect (result != nullptr);
-            expectEquals (converter.getLastOutputFrames(), 64u);
+            expectEquals<juce::int64> (converter.getLastOutputFrames(), 64u);
             for (int i = 0; i < 128; ++i)
                 expectEquals (result[i], 0.0f);
         }
@@ -291,7 +291,7 @@ public:
             nbridge::AudioFormatConverter converter;
             expect (converter.configure (&format));
             expect (converter.convert (reinterpret_cast<const uint8_t*> (samples.data()), 9000) != nullptr);
-            expectEquals (converter.getLastOutputFrames(), 8192u);
+            expectEquals<juce::int64> (converter.getLastOutputFrames(), 8192u);
         }
 
         beginTest ("Unsupported format is rejected");
@@ -385,8 +385,8 @@ public:
             uint32_t produced = 0;
             const auto* converted = resampler.process (input.data(), 32768, produced);
             expect (converted != nullptr);
-            expectGreaterThan (produced, 0u);
-            expectLessOrEqual (produced, 32768u);
+            expectGreaterThan<juce::int64> (produced, 0u);
+            expectLessOrEqual<juce::int64> (produced, 32768u);
         }
 
         beginTest ("Irregular small packets preserve duration and finite stereo output");
@@ -448,7 +448,7 @@ public:
             uint32_t produced = 0;
             const auto* result = resampler.process (input.data(), 100, produced);
             expect (result == input.data());
-            expectEquals (produced, 100u);
+            expectEquals<juce::int64> (produced, 100u);
         }
     }
 };

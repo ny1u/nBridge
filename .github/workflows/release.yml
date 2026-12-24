@@ -69,9 +69,20 @@ jobs:
         with:
           path: build/tools
           key: mac-helpers-v2-${{ runner.arch }}-${{ hashFiles('mac/dependencies.sh') }}
-      - name: Compile and validate universal plug-ins on Intel
+      - uses: actions/cache/restore@v4
         if: inputs.platform == 'macos-cross'
+        id: plugins
+        with:
+          path: build/nBridge_artefacts/Release
+          key: mac-plugins-v1-${{ hashFiles('Source/**', 'Tests/**', 'Resources/**', 'CMakeLists.txt', 'mac/cross.sh') }}
+      - name: Compile and validate universal plug-ins on Intel
+        if: inputs.platform == 'macos-cross' && steps.plugins.outputs.cache-hit != 'true'
         run: bash mac/cross.sh
+      - uses: actions/cache/save@v4
+        if: inputs.platform == 'macos-cross' && steps.plugins.outputs.cache-hit != 'true'
+        with:
+          path: build/nBridge_artefacts/Release
+          key: ${{ steps.plugins.outputs.cache-primary-key }}
       - name: Build native media tools
         if: steps.helpers.outputs.cache-hit != 'true'
         run: bash mac/dependencies.sh
