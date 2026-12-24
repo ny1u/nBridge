@@ -1,4 +1,4 @@
-# nBridge — build and installer guide
+# nBridge â€” build and installer guide
 
 ## Requirements
 
@@ -132,3 +132,20 @@ run used macos-26. The job installs the PKG on a disposable hosted Mac,
 compares the installed bundles with the ZIPs, checks custom paths and tests
 a VST3-only install. It also runs pluginval level 10 on VST3 and AU.
 Run it before the source artifact expires. It uploads no second copy.
+
+## Private signal test on Apple Silicon
+
+After checking the included Actions allowance, run the manual Private Apple
+Silicon capture test workflow. It builds only the capture test and two
+standalone fixtures. The macOS runner must already have Screen Recording
+permission and an active output device. Missing access fails the test
+without a prompt. No audio is saved or uploaded.
+
+Two independent regular applications play 440 Hz and 1000 Hz through the
+default output. The production capture manager reads the system mix, each
+application in turn, the mix again and a final control after both apps exit.
+At 48 kHz the probe discards 500 ms per capture and measures ten 100 ms
+Hann-windowed blocks per channel. At least nine must pass. Expected tones
+must exceed -50 dBFS, an excluded tone must be over 40 dB below the selected
+tone, and both must fall below -65 dBFS after exit. Logs show median peak
+amplitudes with a -120 dBFS reporting floor.
