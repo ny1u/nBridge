@@ -39,9 +39,18 @@ for spec in VST3:vst3:VST3 AU:component:Components; do
   for f in spotdl yt-dlp; do "$helpers/$f" --version; done
   fi
   ditto "$bundle" "$stage/$dir/$name"
-  pkgbuild --root "$stage/$dir" --analyze "$stage/$dir.plist"
-  /usr/libexec/PlistBuddy -c 'Set :0:BundleIsRelocatable false' "$stage/$dir.plist"
-  /usr/libexec/PlistBuddy -c 'Set :0:BundleIsVersionChecked false' "$stage/$dir.plist"
+  # Auto-detection can return an empty array for third-party bundle extensions.
+  cat > "$stage/$dir.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><array><dict>
+  <key>RootRelativeBundlePath</key><string>$name</string>
+  <key>BundleIsRelocatable</key><false/>
+  <key>BundleIsVersionChecked</key><false/>
+  <key>BundleHasStrictIdentifier</key><true/>
+  <key>BundleOverwriteAction</key><string>upgrade</string>
+</dict></array></plist>
+PLIST
+  plutil -lint "$stage/$dir.plist"
   pkgbuild --root "$stage/$dir" --component-plist "$stage/$dir.plist" \
     --install-location "/Library/Audio/Plug-Ins/$dir" --identifier "audio.ny1u.nbridge.pkg.$dir" \
     --version 1.1.0 "$stage/pkg/$dir.pkg"
