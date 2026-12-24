@@ -121,10 +121,11 @@ target_link_libraries(nBridge PRIVATE
     juce::juce_audio_processors
     juce::juce_gui_extra
     juce::juce_recommended_config_flags
-    juce::juce_recommended_lto_flags
+    $<$<NOT:$<PLATFORM_ID:Darwin>>:juce::juce_recommended_lto_flags>
     juce::juce_recommended_warning_flags
 )
 if (APPLE)
+    set_target_properties(nBridge PROPERTIES OBJCXX_VISIBILITY_PRESET hidden)
     target_link_libraries(nBridge PRIVATE "-framework ScreenCaptureKit" "-framework CoreMedia" "-framework AudioToolbox" "-framework AppKit")
 else()
 target_link_libraries(nBridge PRIVATE
