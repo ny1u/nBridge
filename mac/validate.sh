@@ -35,11 +35,21 @@ fi
 if [[ "$group" == all || "$group" == au ]]; then
   # Registration is limited to the disposable runner.
   [[ "${GITHUB_ACTIONS:-}" == true ]]
-  dir="$HOME/Library/Audio/Plug-Ins/Components"
-  mkdir -p "$dir"
-  ditto "$au" "$dir/nBridge.component"
+  if [[ "$arch" == x86_64 ]]; then
+    # The universal build is cached before signing the release bundles.
+    codesign --force --sign - "$au"
+  fi
+  codesign --verify --deep --strict "$au"
+  dir="/Library/Audio/Plug-Ins/Components"
+  sudo mkdir -p "$dir"
+  sudo ditto "$au" "$dir/nBridge.component"
+  sudo touch "$dir/nBridge.component" "$dir"
   killall AudioComponentRegistrar 2>/dev/null || true
-  sleep 3
+  for attempt in {1..10}; do
+    sleep 2
+    auval -a > build/components.txt
+    if grep 'Nbr1.*Nbrg' build/components.txt; then break; fi
+  done
   auval -v aufx Nbr1 Nbrg
 fi
 if [[ "$group" == all || "$group" == pluginval ]]; then

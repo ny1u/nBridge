@@ -217,7 +217,7 @@ jobs:
         if: "!cancelled() && steps.hosts.outcome == 'success'"
         run: |
           set -eo pipefail
-          command -v ffmpeg >/dev/null || brew install ffmpeg
-          cp "$(command -v ffmpeg)" build/nBridgeMediaTest_artefacts/Release/
+          bash mac/dependencies.sh intel-tests
+          cp build/tools/{ffmpeg,ffprobe} build/nBridgeMediaTest_artefacts/Release/
           build/nBridgeMediaTest_artefacts/Release/nBridgeMediaTest | tee build/media.log
           ! grep -q 'SKIP:' build/media.log || exit 1
