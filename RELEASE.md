@@ -8,7 +8,9 @@ Use BUILD.md and scripts/Package-Windows.ps1. Keep the existing AppId and class 
 
 ## macOS arm64
 
-Experimental. Run the manually dispatched workflow on a private macOS ARM64 runner with an approved minutes budget. Check nBridge-macOS-arm64.pkg and the separate -VST3.zip and -AU.zip files. Test at least one real Apple Silicon Mac with both formats before distribution. Test denial and regrant, device changes, app restart, recording while the editor is closed, multiple instances and DAW shutdown. Inspect audio routing separately for out-of-process AU hosting. ScreenCaptureKit excludes the current process only. The runner preflight cannot establish real audio capture. Verify signatures and notarization separately.
+The 1.1.0 ARM64 VST3 and AU archives and PKG passed native checks on macOS 26.7.3 with Xcode 26.6. Both formats passed pluginval level 10. The Steinberg validator passed 47/47 and auval passed. Default and custom installation paths and the VST3-only choice were verified. ScreenCaptureKit returned finite samples on two starts. Signal content and application isolation remain unverified. The bundles use ad hoc signatures. The installer is unsigned and the packages are not notarized. See BUILD.md for the private verification workflow.
+
+Test at least one real Apple Silicon Mac with both formats before distribution. Test denial and regrant, device changes, app restart, recording while the editor is closed, multiple instances and DAW shutdown. Inspect audio routing separately for out-of-process AU hosting. ScreenCaptureKit excludes the current process only. The runner preflight cannot establish real audio capture. Verify signatures and notarization separately.
 
 ## Publication
 

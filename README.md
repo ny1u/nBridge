@@ -10,7 +10,7 @@ through WASAPI/process loopback and outputs the captured signal from the plugin.
 ## Get nBridge
 
 Windows packages are local release candidates. The Apple Silicon VST3/AU
-port targets macOS 14+ and still needs native validation. See [release status](RELEASE.md).
+port targets macOS 14+ and passed native CI on macOS 26.7.3. DAW tests are pending. See [release status](RELEASE.md).
 
 Windows installation options
 

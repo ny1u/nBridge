@@ -127,6 +127,8 @@ leaks, capture preflight and local media conversion.
 
 To check the shipped ARM64 archives, select macos-check and supply the numeric
 run ID of a successful macos-cross build from this private repository in
-source_run. This uses a standard Apple Silicon runner and uploads no second
-copy. Run it before the source artifact expires. Intel tests cannot establish
-runtime behavior on Apple Silicon.
+source_run. Choose a standard Apple Silicon image in arm_image. The verified
+run used macos-26. The job installs the PKG on a disposable hosted Mac,
+compares the installed bundles with the ZIPs, checks custom paths and tests
+a VST3-only install. It also runs pluginval level 10 on VST3 and AU.
+Run it before the source artifact expires. It uploads no second copy.
