@@ -11,6 +11,11 @@ on:
         description: Private macos-cross run ID for macos-check only
         type: string
         required: false
+      arm_image:
+        description: Standard Apple Silicon image for macos-check only
+        type: choice
+        options: [macos-15, macos-26, xcode-27]
+        default: macos-15
 permissions:
   contents: read
 jobs:
@@ -119,7 +124,7 @@ jobs:
 
   validate:
     if: inputs.platform == 'macos-check' && github.event.repository.private
-    runs-on: macos-15
+    runs-on: ${{ inputs.arm_image == 'xcode-27' && 'xcode-27' || inputs.arm_image == 'macos-26' && 'macos-26' || 'macos-15' }}
     permissions:
       contents: read
       actions: read
