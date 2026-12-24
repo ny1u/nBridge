@@ -129,17 +129,39 @@ jobs:
       contents: read
       actions: read
     timeout-minutes: 20
+    concurrency:
+      group: private-apple-silicon-check
+      cancel-in-progress: false
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+      CMAKE_BUILD_PARALLEL_LEVEL: "3"
+      CMAKE_GENERATOR: Ninja
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - name: Confirm native Apple Silicon and select Xcode
+        run: |
+          [[ $(uname -m) == arm64 && $(arch) == arm64 ]]
+          [[ $(sysctl -in sysctl.proc_translated || true) != 1 ]]
+          if [[ -d /Applications/Xcode_16.4.app/Contents/Developer ]]; then
+            export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
+          sw_vers
+          uname -m
+          xcodebuild -version
+          ninja --version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.source_run }}
           name: nBridge-macOS-arm64-X64
           path: Release/macOS-arm64
-      - name: Verify the exact release archives and Installer choices
+      - name: Verify the release archives
         id: unpack
         run: |
           set -euo pipefail
@@ -151,8 +173,13 @@ jobs:
             ditto -x -k "$prefix-$format.zip" "$out/$format"
             codesign --verify --deep --strict "$out/$format"/nBridge.*
           done
-          installer -showChoicesXML -pkg "$prefix.pkg" -target / > build/choices.xml
+      - name: Install PKG and compare both installed bundles
+        id: install
+        env:
+          NBRIDGE_RUNNER: ${{ runner.environment }}
+        run: bash mac/check-installer.sh standard
       - name: Compile native test hosts
+        if: "!cancelled() && steps.unpack.outcome == 'success'"
         id: hosts
         run: bash mac/build.sh tests
       - name: Test core and state recall
@@ -170,12 +197,17 @@ jobs:
       - name: Validate AU
         if: "!cancelled() && steps.unpack.outcome == 'success'"
         run: bash mac/validate.sh au
-      - name: Validate VST3 with pluginval
+      - name: Validate VST3 and AU with pluginval at level 10
         if: "!cancelled() && steps.unpack.outcome == 'success'"
         run: bash mac/validate.sh pluginval
       - name: Validate VST3 with Steinberg SDK
         if: "!cancelled() && steps.unpack.outcome == 'success'"
         run: bash mac/validate.sh steinberg
+      - name: Check custom folders and VST3-only installation
+        if: "!cancelled() && steps.install.outcome == 'success'"
+        env:
+          NBRIDGE_RUNNER: ${{ runner.environment }}
+        run: bash mac/check-installer.sh custom
 
   validate-intel:
     if: inputs.platform == 'macos-intel-check' && github.event.repository.private

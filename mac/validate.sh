@@ -42,7 +42,10 @@ if [[ "$group" == all || "$group" == au ]]; then
   codesign --verify --deep --strict "$au"
   dir="/Library/Audio/Plug-Ins/Components"
   sudo mkdir -p "$dir"
-  sudo ditto "$au" "$dir/nBridge.component"
+  if [[ ! -d "$dir/nBridge.component" ]]; then
+    sudo ditto "$au" "$dir/nBridge.component"
+  fi
+  diff -r "$au" "$dir/nBridge.component"
   sudo touch "$dir/nBridge.component" "$dir"
   killall AudioComponentRegistrar 2>/dev/null || true
   for attempt in {1..10}; do
@@ -50,7 +53,8 @@ if [[ "$group" == all || "$group" == au ]]; then
     auval -a > build/components.txt
     if grep 'Nbr1.*Nbrg' build/components.txt; then break; fi
   done
-  auval -v aufx Nbr1 Nbrg
+  auval -v aufx Nbr1 Nbrg | tee build/auval.txt
+  grep -q 'VALIDATION SUCCEEDED' build/auval.txt
 fi
 if [[ "$group" == all || "$group" == pluginval ]]; then
   curl -fLsS --retry 3 https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip -o build/pluginval.zip
@@ -58,7 +62,20 @@ if [[ "$group" == all || "$group" == pluginval ]]; then
   ditto -x -k build/pluginval.zip build/pluginval
   pv=$(find build/pluginval -path '*/Contents/MacOS/pluginval' -type f | head -1)
   lipo "$pv" -verify_arch "$arch"
-  "$pv" --strictness-level 5 --validate "$vst"
+  if [[ "$arch" == arm64 ]]; then
+    errors=0
+    for format in VST3 AU; do
+      target="$vst"
+      if [[ "$format" == AU ]]; then target="AudioUnit:Effects/aufx,Nbr1,Nbrg"; fi
+      mkdir -p "build/results/$format"
+      "$pv" --strictness-level 10 --timeout-ms 90000 --output-dir "$PWD/build/results/$format" \
+        --validate "$target" 2>&1 | tee "build/pluginval-$format.txt" || errors=1
+      grep -q SUCCESS "build/pluginval-$format.txt" || errors=1
+    done
+    [[ $errors == 0 ]]
+  else
+    "$pv" --strictness-level 5 --validate "$vst"
+  fi
 fi
 if [[ "$group" == all || "$group" == steinberg ]]; then
   git clone --quiet --no-checkout https://github.com/steinbergmedia/vst3sdk.git build/sdk
