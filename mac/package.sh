@@ -77,5 +77,14 @@ pkgutil --expand-full "$prefix.pkg" "$stage/expanded"
 for dir in Components VST3; do
   diff -r "$stage/$dir" "$stage/expanded/$dir.pkg/Payload"
 done
-installer -showChoicesXML -pkg "$prefix.pkg" -target / > "$stage/choices.xml"
+dist="$stage/expanded/Distribution"
+[[ $(xmllint --xpath 'string(/installer-gui-script/options/@hostArchitectures)' "$dist") == arm64 ]]
+for choice in vst3 au; do
+  [[ $(xmllint --xpath "count(//choices-outline/line[@choice='$choice'])" "$dist") == 1 ]]
+  [[ $(xmllint --xpath "count(//choice[@id='$choice']/pkg-ref)" "$dist") == 1 ]]
+done
+if [[ $(uname -m) == arm64 ]]; then
+  installer -showChoicesXML -pkg "$prefix.pkg" -target / > "$stage/choices.xml"
+fi
+du -k "$dest"/*
 (cd "$dest" && shasum -a 256 *.zip *.pkg > SHA256SUMS.txt)
