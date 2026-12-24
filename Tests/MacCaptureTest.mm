@@ -5,8 +5,9 @@
 #include <iostream>
 #include <cmath>
 #include <unistd.h>
+#include "MacSignalProbe.h"
 
-int main()
+int main (int argc, char** argv)
 {
     @autoreleasepool
     {
@@ -20,8 +21,9 @@ int main()
         if (! CGPreflightScreenCaptureAccess())
         {
             std::cout << "SKIP: the runner does not have Screen Recording permission.\n";
-            return 0;
+            return argc == 1 ? 0 : 5;
         }
+        if (argc > 1) return nbridge_test::probe (engine, argc, argv);
         nbridge::CaptureConfig config;
         config.autoReconnect = false;
         for (int attempt = 0; attempt < 2; ++attempt)

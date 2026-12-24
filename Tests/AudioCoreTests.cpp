@@ -4,6 +4,7 @@
 #include "Audio/AudioBufferFIFO.h"
 #include "Audio/AudioFormatConverter.h"
 #include "Audio/AudioResampler.h"
+#include "TestSignal.h"
 
 #if JUCE_WINDOWS
 #include "Windows/WinHeaders.h"
@@ -314,19 +315,6 @@ class ResamplerTest final : public juce::UnitTest
 public:
     ResamplerTest() : juce::UnitTest ("AudioResampler", "nBridge") {}
 
-    static std::vector<float> generateSine (double rate, int frames, double frequency)
-    {
-        std::vector<float> result (static_cast<size_t> (frames) * 2);
-        for (int i = 0; i < frames; ++i)
-        {
-            const auto sample = static_cast<float> (0.5 * std::sin (2.0 * juce::MathConstants<double>::pi
-                                                                     * frequency * i / rate));
-            result[static_cast<size_t> (i) * 2] = sample;
-            result[static_cast<size_t> (i) * 2 + 1] = sample;
-        }
-        return result;
-    }
-
     void runTest() override
     {
         beginTest ("48 kHz to 44.1 kHz preserves duration");
@@ -335,7 +323,7 @@ public:
             expect (resampler.configure (48000.0, 44100.0));
             expect (! resampler.isBypass());
 
-            const auto input = generateSine (48000.0, 48000, 1000.0);
+            const auto input = nbridge_test::generateSine (48000.0, 48000, 1000.0);
             std::vector<float> output;
             constexpr uint32_t block = 480;
 
@@ -362,7 +350,7 @@ public:
         {
             nbridge::AudioResampler resampler;
             expect (resampler.configure (44100.0, 48000.0));
-            const auto input = generateSine (44100.0, 44100, 440.0);
+            const auto input = nbridge_test::generateSine (44100.0, 44100, 440.0);
             std::vector<float> output;
 
             for (uint32_t offset = 0; offset < 44100; offset += 441)
@@ -381,7 +369,7 @@ public:
         {
             nbridge::AudioResampler resampler;
             expect (resampler.configure (96000.0, 44100.0));
-            const auto input = generateSine (96000.0, 32768, 1000.0);
+            const auto input = nbridge_test::generateSine (96000.0, 32768, 1000.0);
             uint32_t produced = 0;
             const auto* converted = resampler.process (input.data(), 32768, produced);
             expect (converted != nullptr);
@@ -403,7 +391,7 @@ public:
                 const auto sourceRate = ratePair[0];
                 const auto destinationRate = ratePair[1];
                 const auto inputFrames = static_cast<uint32_t> (sourceRate);
-                const auto input = generateSine (sourceRate, static_cast<int> (inputFrames), 997.0);
+                const auto input = nbridge_test::generateSine (sourceRate, static_cast<int> (inputFrames), 997.0);
 
                 nbridge::AudioResampler resampler;
                 expect (resampler.configure (sourceRate, destinationRate));
@@ -444,7 +432,7 @@ public:
             nbridge::AudioResampler resampler;
             expect (resampler.configure (48000.0, 48000.0));
             expect (resampler.isBypass());
-            const auto input = generateSine (48000.0, 100, 1000.0);
+            const auto input = nbridge_test::generateSine (48000.0, 100, 1000.0);
             uint32_t produced = 0;
             const auto* result = resampler.process (input.data(), 100, produced);
             expect (result == input.data());

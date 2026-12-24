@@ -10,6 +10,10 @@ if [[ ! -e third_party/JUCE ]]; then
 fi
 [[ $(git -C third_party/JUCE rev-parse HEAD) == 51d11a2be6d5c97ccf12b4e5e827006e19f0555a ]]
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="$arch" -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0
+if [[ "${1:-}" == capture-test ]]; then
+  cmake --build build --parallel 3 --target nBridgeMacCaptureTest
+  exit 0
+fi
 if [[ "$arch" == x86_64 ]]; then
   cmake --build build --parallel 3 --target nBridgeMediaTest nBridgeMacCaptureTest
   exit 0
