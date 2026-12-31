@@ -8,6 +8,12 @@ Route system audio or a single application into your DAW.
 
 Choose a device or app, start capture and set Input Gain with the meter. Route the plug-in output to a recording track to keep a take. Media Tools can import supported links and convert local video to MP3 at 128, 192, 256 or 320 kbps.
 
+### Known issue with Spotify links
+
+Spotify import can fail even when direct YouTube links work. nBridge uses Spotify metadata to find a matching YouTube video. If YouTube asks for sign-in or a “not a bot” check, the import stops.
+
+nBridge is open source. If you find a fix, please [open a pull request](https://github.com/ny1u/nBridge/compare). A huge thank-you to anyone who can help get this working reliably!
+
 ### Try it
 
 - Record a standalone synth into an arrangement.
