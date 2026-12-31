@@ -57,8 +57,7 @@ The original code is AGPL-3.0-only. See LICENSE and COPYING.txt. This build uses
 - Version `4.6.0`: https://github.com/spotDL/spotify-downloader/releases/tag/v4.6.0
 - **MIT License**, copyright spotDL Developers; see
   `Resources/bin/spotdl-LICENSE.txt`.
-- Runs as a separate executable. nBridge uses it only to save/tag accepted
-  audio, never to download or decrypt Spotify audio.
+- Runs separately for Spotify short-link metadata. Audio is never retrieved from Spotify.
 
 ## Google Sans Flex fonts
 

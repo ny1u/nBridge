@@ -60,7 +60,7 @@ struct SpotifyMatchResult
 // Handles pasted links:
 //  - YouTube / SoundCloud: downloads the best public audio stream with the
 //    bundled yt-dlp and converts it to MP3 with the bundled FFmpeg.
-//  - Spotify: spotDL reads track/album/playlist metadata; nBridge then finds
+//  - Spotify: read public metadata (spotDL for short links), then find
 //    and verifies a matching public YouTube audio source. No audio is
 //    downloaded or decrypted from Spotify.
 //  - Direct links to audio/video files: plain HTTP(S) download.

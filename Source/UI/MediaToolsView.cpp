@@ -309,6 +309,15 @@ void LinkTextEditor::paint (juce::Graphics& g)
     g.drawRoundedRectangle (bounds, 3.0f, 1.0f);
 }
 
+void ResultLabel::mouseDown (const juce::MouseEvent&)
+{
+    if (diagnostic.isNotEmpty())
+    {
+        juce::SystemClipboard::copyTextToClipboard (diagnostic);
+        setTooltip ("Error details copied");
+    }
+}
+
 void ResultLabel::paint (juce::Graphics& g)
 {
     const auto text = getText();
@@ -1408,7 +1417,7 @@ void MediaToolsView::refreshLinkUi()
             colour = snapshot.state == ImportState::Downloaded ? theme::green : theme::text;
             break;
         case ImportState::Failed:
-            text = snapshot.message;
+            text = "Click to copy: " + snapshot.message.upToFirstOccurrenceOf ("\n", false, false);
             colour = theme::red;
             break;
         case ImportState::NeedsConfirmation:
@@ -1420,6 +1429,16 @@ void MediaToolsView::refreshLinkUi()
             break;
     }
 
+    const bool failed = snapshot.state == ImportState::Failed;
+    resultLabel.setInterceptsMouseClicks (failed, false);
+    resultLabel.setMouseCursor (failed ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
+    const auto detail = failed ? "nBridge | Link Import | " + LinkImporter::classify (snapshot.openUrl).platformName
+                                     + "\n" + snapshot.message : juce::String();
+    if (resultLabel.diagnostic != detail)
+    {
+        resultLabel.diagnostic = detail;
+        resultLabel.setTooltip (failed ? snapshot.message + "\nClick to copy details" : juce::String());
+    }
     resultLabel.setColour (juce::Label::textColourId, colour);
     resultLabel.setText (text, juce::dontSendNotification);
 

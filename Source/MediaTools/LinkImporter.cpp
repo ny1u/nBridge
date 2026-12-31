@@ -92,7 +92,8 @@ juce::String cacheKeyFor (const juce::String& text)
     // Stable FNV-1a hash: no extra cryptography module, deterministic across
     // runs, and compact enough for a file name.
     juce::uint64 hash = 1469598103934665603ULL;
-    const auto utf8 = juce::String (text.trim().toLowerCase()).toUTF8();
+    const auto normalised = text.trim().toLowerCase();
+    const auto utf8 = normalised.toUTF8();
     for (const char* p = utf8.getAddress(); p != nullptr && *p != 0; ++p)
     {
         hash ^= static_cast<juce::uint64> (static_cast<unsigned char> (*p));
@@ -757,6 +758,97 @@ ResolvedSong resolveSpotifySong (const juce::var& song, const juce::File& ytDlp,
     resolved.reason = "no close original version was found";
     return resolved;
 }
+// Both direct platform links and verified Spotify matches use the same binary
+// and extraction settings. Only the output template differs.
+juce::StringArray mp3Arguments (const juce::File& ffmpeg, const juce::File& output,
+                                const juce::String& url)
+{
+    return { "--no-playlist", "--no-part", "--newline", "--no-warnings",
+             "-f", "bestaudio/best", "-x", "--audio-format", "mp3",
+             "--audio-quality", "192K", "--ffmpeg-location", ffmpeg.getFullPathName(),
+             "-o", output.getFullPathName(), "--print", "after_move:filepath", "--", url };
+}
+
+juce::String toolFailure (const juce::String& tool, const ProcessResult& process,
+                          const juce::String& reason)
+{
+    if (! process.started) return tool + " could not start. Check the installation.";
+    if (process.timedOut) return tool + " timed out.";
+    juce::String summary = tool + " failed";
+    if (reason.containsIgnoreCase ("403")) summary = tool + ": access denied (403)";
+    else if (reason.containsIgnoreCase ("429")) summary = tool + ": rate limit (429)";
+    else if (reason.containsIgnoreCase ("sign in")) summary = tool + ": sign-in required";
+    else if (reason.containsIgnoreCase ("unavailable")) summary = tool + ": unavailable source";
+    else if (reason.containsIgnoreCase ("permission denied")) summary = tool + ": permission denied";
+    else if (reason.containsIgnoreCase ("timed out")) summary = tool + ": connection timeout";
+    else if (reason.containsIgnoreCase ("no space")) summary = tool + ": disk full";
+    return summary + " (exit " + juce::String ((juce::int64) process.exitCode) + ")"
+           + "\n" + (reason.isEmpty() ? "No usable output file." : reason);
+}
+
+juce::String tagSpotifyMp3 (const juce::File& ffmpeg, const juce::File& audio,
+                            const juce::File& target, const juce::var& song,
+                            const ImportSnapshot& result, const std::atomic<bool>& cancel)
+{
+    const auto get = [&] (const char* key) { return song.getProperty (key, {}).toString().trim(); };
+    const auto cover = audio.getSiblingFile ("cover.jpg");
+    const auto url = get ("cover_url");
+    juce::MemoryBlock image;
+    if (url.isNotEmpty() && url == result.artworkUrl)
+        image = result.artwork;
+    else if (url.startsWithIgnoreCase ("https://")
+             && hostMatches (juce::URL (url).getDomain().toLowerCase(), "scdn.co"))
+        if (! httpGetBytes (url, image, cancel)) image.reset();
+    const bool artwork = image.getSize() > 0 && cover.replaceWithData (image.getData(), image.getSize());
+    const juce::TemporaryFile staged (target);
+    // Keep audio bit-identical during tagging. Bad artwork must not lose the track.
+    for (int attach = artwork ? 1 : 0; attach >= 0; --attach)
+    {
+        if (cancel.load()) return "Cancelled";
+        juce::StringArray args { "-nostdin", "-y", "-loglevel", "error", "-i", audio.getFullPathName() };
+        if (attach) args.addArray (juce::StringArray { "-i", cover.getFullPathName() });
+        args.addArray (juce::StringArray { "-map", "0:a:0", "-c:a", "copy", "-id3v2_version", "3" });
+        if (attach)
+            args.addArray (juce::StringArray { "-map", "1:v:0", "-c:v", "mjpeg",
+                                               "-disposition:v:0", "attached_pic",
+                                               "-metadata:s:v", "comment=Cover (front)" });
+        const auto tag = [&] (juce::String key, juce::String value)
+        {
+            if (value.isNotEmpty())
+            {
+                args.add ("-metadata");
+                args.add (key + "=" + value.substring (0, 512));
+            }
+        };
+        tag ("title", get ("name"));
+        tag ("artist", artistsFor (song).joinIntoString (", "));
+        tag ("album", get ("album_name"));
+        tag ("album_artist", get ("album_artist"));
+        tag ("date", get ("date").isNotEmpty() ? get ("date") : get ("year"));
+        tag ("track", get ("track_number"));
+        tag ("disc", get ("disc_number"));
+        tag ("isrc", get ("isrc"));
+        tag ("publisher", get ("publisher"));
+        tag ("copyright", get ("copyright_text"));
+        tag ("comment", get ("url"));
+        args.addArray (juce::StringArray { "-f", "mp3", staged.getFile().getFullPathName() });
+        juce::String detail;
+        const auto process = FfmpegProcess::run (ffmpeg, args, [&] (const juce::String& line)
+        {
+            if (detail.length() < 1500) detail += line.substring (0, 500) + "\n";
+        }, cancel, 60000);
+        if (process.cancelled || cancel.load()) return "Cancelled";
+        if (! process.started || process.timedOut || process.exitCode != 0 || staged.getFile().getSize() <= 0)
+        {
+            if (attach && process.started && ! process.timedOut) continue;
+            return toolFailure ("FFmpeg tags", process, detail.trim());
+        }
+        if (! staged.overwriteTargetFileWithTemporary())
+            return "Cannot save MP3. Check folder permissions and free space.";
+        return {};
+    }
+    return "Failed to write MP3 tags.";
+}
 } // namespace
 
 LinkImporter::~LinkImporter()
@@ -895,7 +987,7 @@ LinkInfo LinkImporter::classify (const juce::String& rawText)
     {
         info.platform = LinkPlatform::Spotify;
         info.platformName = "Spotify";
-        info.capability = "spotDL " + juce::String::charToString ((juce::juce_wchar) 0x00B7) + " YouTube audio";
+        info.capability = "Spotify " + juce::String::charToString ((juce::juce_wchar) 0x00B7) + " YouTube audio";
 
         if (host == "spoti.fi")
         {
@@ -1127,7 +1219,7 @@ juce::String LinkImporter::begin (const juce::String& text, const juce::File& sa
         if (info.spotifyType.isEmpty())
             return "Unsupported Spotify link. Use a track, album or playlist URL.";
 
-        if (! FfmpegProcess::locateTool ("spotdl.exe").existsAsFile())
+        if (info.spotifyType == "link" && ! FfmpegProcess::locateTool ("spotdl.exe").existsAsFile())
             return "spotDL was not found. Reinstall nBridge or install spotdl and add it to PATH.";
 
         if (! FfmpegProcess::locateTool ("yt-dlp.exe").existsAsFile())
@@ -1373,16 +1465,7 @@ void LinkImporter::downloadFromPlatform (const LinkInfo& info, const juce::File&
 
     const auto cleanup = [&temp] { temp.deleteRecursively(); };
 
-    juce::StringArray arguments {
-        "--no-playlist", "--no-part", "--newline", "--no-warnings",
-        "-f", "bestaudio/best",
-        "-x", "--audio-format", "mp3",
-        "--audio-quality", "192K",
-        "--ffmpeg-location", ffmpeg.getFullPathName(),
-        "-o", temp.getChildFile ("%(title)s.%(ext)s").getFullPathName(),
-        "--print", "after_move:filepath",
-        info.url
-    };
+    const auto arguments = mp3Arguments (ffmpeg, temp.getChildFile ("%(title)s.%(ext)s"), info.url);
 
     juce::String finalPath;
     juce::String lastError;
@@ -1445,6 +1528,12 @@ void LinkImporter::downloadFromPlatform (const LinkInfo& info, const juce::File&
     {
         cleanup();
         return fail ("The audio downloader couldn't be started.");
+    }
+
+    if (process.exitCode != 0)
+    {
+        cleanup();
+        return fail (toolFailure ("yt-dlp", process, lastError));
     }
 
     if (finalPath.isEmpty() || ! juce::File (finalPath).existsAsFile())
@@ -1512,7 +1601,7 @@ void LinkImporter::downloadSpotify (const LinkInfo& info, const juce::File& fold
 
     const auto spotdl = FfmpegProcess::locateTool ("spotdl.exe");
     const auto ffmpeg = FfmpegProcess::locate();
-    if (! spotdl.existsAsFile())
+    if (info.spotifyType == "link" && ! spotdl.existsAsFile())
         return fail ("spotDL was not found. Reinstall nBridge or install spotdl and add it to PATH.");
     if (! ffmpeg.existsAsFile())
         return fail ("FFmpeg was not found. Reinstall nBridge or add ffmpeg.exe to PATH.");
@@ -1994,165 +2083,75 @@ void LinkImporter::downloadSpotifyFiles (const LinkInfo& info, const juce::File&
         set (result);
     };
 
-    const auto spotdl = FfmpegProcess::locateTool ("spotdl.exe");
+    const auto ytDlp = FfmpegProcess::locateTool ("yt-dlp.exe");
     const auto ffmpeg = FfmpegProcess::locate();
-    if (! spotdl.existsAsFile())
-        return fail ("spotDL was not found. Reinstall nBridge or install spotdl and add it to PATH.");
-    if (! ffmpeg.existsAsFile())
-        return fail ("FFmpeg was not found. Reinstall nBridge or add ffmpeg.exe to PATH.");
+    if (! ytDlp.existsAsFile()) return fail ("yt-dlp is missing. Reinstall nBridge.");
+    if (! ffmpeg.existsAsFile()) return fail ("FFmpeg is missing. Reinstall nBridge.");
 
-    const auto songsArray = songs.isArray() ? songs : juce::var();
-    const auto count = songsArray.size();
-    if (count <= 0)
-        return fail ("No verified tracks are available to save.");
-
-    const auto temp = juce::File::getSpecialLocation (juce::File::tempDirectory)
-                          .getChildFile (".nbridge-spotdl-"
-                                         + juce::String (juce::Random::getSystemRandom().nextInt64()));
-    if (! temp.createDirectory().wasOk())
-        return fail ("The temporary download folder can't be created.");
-
-    const auto cleanup = [&temp] { temp.deleteRecursively(); };
-    const auto enrichedFile = temp.getChildFile ("enriched.spotdl");
-    if (! enrichedFile.replaceWithText (juce::JSON::toString (songs)))
-    {
-        cleanup();
-        return fail ("The verified track list can't be written.");
-    }
-
-    const auto existingFiles = folder.findChildFiles (juce::File::findFiles, false, "*.mp3");
-    juce::StringArray mentionedFiles;
-    juce::String lastError;
-    const auto startedAt = juce::Time::currentTimeMillis();
-    const auto bullet = juce::String::charToString ((juce::juce_wchar) 0x00B7);
-
-    const auto downloadLine = [&] (const juce::String& raw)
-    {
-        const auto line = cleanSpotdlLine (raw);
-        if (line.isEmpty())
-            return;
-
-        if (line.containsIgnoreCase ("error") || line.containsIgnoreCase ("exception")
-            || line.containsIgnoreCase ("failed"))
-            lastError = line.substring (0, 600);
-
-        for (const auto& file : existingFiles)
-            if (line.containsIgnoreCase (file.getFileName()))
-                mentionedFiles.addIfNotAlreadyThere (file.getFullPathName());
-
-        if (line.endsWithIgnoreCase ("complete") && line.containsChar ('/'))
-        {
-            const auto fraction = line.upToLastOccurrenceOf ("complete", false, false).trim();
-            const auto slash = fraction.indexOfChar ('/');
-            const auto done = fraction.substring (0, slash).trim().getIntValue();
-            const auto total = fraction.substring (slash + 1).trim().getIntValue();
-            if (slash > 0 && total > 0)
-            {
-                result.progress = juce::jlimit (0.0, 1.0, static_cast<double> (done) / total);
-                result.message = "Stage 3/3: saving MP3 " + bullet + " "
-                               + juce::String (done) + "/" + juce::String (total);
-                set (result);
-            }
-        }
-        else if (line.containsIgnoreCase (": Downloading"))
-        {
-            result.progress = -1.0;
-            result.message = "Stage 3/3: downloading verified audio";
-            set (result);
-        }
-        else if (line.containsIgnoreCase (": Embedding metadata")
-                 || line.containsIgnoreCase (": Applying metadata"))
-        {
-            result.progress = -1.0;
-            result.message = "Stage 3/3: processing and tagging audio";
-            set (result);
-        }
-    };
-
-    const auto threads = count > 1 ? 4 : 2;
-    const auto timeoutMs = juce::jlimit (180000, 1800000, 120000 + 60000 * count);
-
-    juce::StringArray downloadArguments {
-        "download", enrichedFile.getFullPathName(),
-        "--output", folder.getFullPathName(),
-        "--format", "mp3", "--bitrate", "192k",
-        "--ffmpeg", ffmpeg.getFullPathName(),
-        "--audio", "youtube", "--lyrics",
-        "--threads", juce::String (threads),
-        "--preload",
-        "--overwrite", "force",
-        "--simple-tui", "--log-level", "INFO", "--print-errors"
-    };
-
-    const auto downloadProcess = FfmpegProcess::run (spotdl, downloadArguments, downloadLine,
-                                                     cancelRequested, timeoutMs);
-
-    if (cancelRequested.load (std::memory_order_acquire) || downloadProcess.cancelled)
-    {
-        cleanup();
-        return cancelled();
-    }
-
-    if (! downloadProcess.started)
-    {
-        cleanup();
-        return fail ("spotDL couldn't be started.");
-    }
-
-    if (downloadProcess.timedOut)
-    {
-        cleanup();
-        return fail ("The audio download took too long. Check your connection and try again.");
-    }
-
-    if (downloadProcess.exitCode != 0)
-    {
-        cleanup();
-        enrichedCache.deleteFile();
-        return fail (lastError.isNotEmpty()
-                         ? "spotDL error: " + lastError
-                         : "The verified YouTube source could not be saved. It may have been removed.");
-    }
-
-    // Cache the verified matches so replaying the link skips both metadata and
-    // the search/verification stage. Only successful matches are stored.
-    enrichedCache.deleteFile();
-    enrichedFile.copyFileTo (enrichedCache);
-    cleanup();
-
+    const int count = songs.isArray() ? songs.size() : 0;
+    if (count < 1) return fail ("No verified tracks are available to save.");
     juce::Array<juce::File> saved;
-    for (const auto& file : folder.findChildFiles (juce::File::findFiles, false, "*.mp3"))
-        if (file.getLastModificationTime().toMilliseconds() + 10000 >= startedAt)
-            saved.add (file);
+    juce::StringArray errors;
+    const auto saveTrack = [&] (const juce::var& song, int index) -> juce::String
+    {
+        const auto address = song.getProperty ("download_url", {}).toString().trim();
+        if (! address.startsWithIgnoreCase ("https://") || classify (address).platform != LinkPlatform::YouTube)
+            return "Invalid verified source. Retry to repeat the search.";
 
-    if (saved.isEmpty())
-        for (const auto& file : existingFiles)
-            if (mentionedFiles.contains (file.getFullPathName()))
-                saved.add (file);
+        const auto temp = folder.getChildFile (".nbridge-download-" + juce::Uuid().toString());
+        if (! temp.createDirectory().wasOk()) return "Cannot create a temporary folder at the destination.";
+        const juce::ScopeGuard cleanup { [&] { temp.deleteRecursively(); } };
+        const auto audio = temp.getChildFile ("audio.mp3");
+        const auto args = mp3Arguments (ffmpeg, temp.getChildFile ("audio.%(ext)s"), address);
+        juce::String reason;
+        const auto onLine = [&] (const juce::String& raw)
+        {
+            const auto line = raw.trim();
+            if (line.isEmpty() || (line.contains (temp.getFullPathName()) && ! line.containsIgnoreCase ("error")))
+                return;
+            if (line.startsWithIgnoreCase ("ERROR:") || reason.isEmpty())
+                reason = line.substring (0, 1200);
+        };
+        result.message = "Stage 3/3: yt-dlp " + juce::String (index + 1) + "/" + juce::String (count);
+        result.progress = count > 1 ? double (index) / count : -1.0;
+        set (result);
+        const auto process = FfmpegProcess::run (ytDlp, args, onLine, cancelRequested, 1200000);
+        if (cancelRequested.load() || process.cancelled) return "Cancelled";
+        if (! process.started || process.timedOut || process.exitCode != 0 || audio.getSize() <= 0)
+            return toolFailure ("yt-dlp", process, reason);
 
-    if (saved.isEmpty())
-        return fail (lastError.isNotEmpty()
-                         ? "spotDL error: " + lastError
-                         : "No audio file was saved. The verified source may be unavailable.");
+        auto title = song.getProperty ("name", "Spotify track").toString().trim();
+        const auto artists = artistsFor (song).joinIntoString (", ");
+        if (artists.isNotEmpty()) title = artists + " - " + title;
+        const auto target = uniqueTarget (folder, title.substring (0, 160), ".mp3");
+        const auto error = tagSpotifyMp3 (ffmpeg, audio, target, song, result, cancelRequested);
+        if (error.isEmpty()) saved.add (target);
+        return error;
+    };
 
+    for (int i = 0; i < count; ++i)
+    {
+        if (cancelRequested.load()) return cancelled();
+        const auto error = saveTrack (songs[i], i);
+        if (cancelRequested.load()) return cancelled();
+        if (error.isNotEmpty() && errors.size() < 5)
+            errors.add ("Track " + juce::String (i + 1) + ": " + error);
+    }
+    if (! errors.isEmpty())
+    {
+        enrichedCache.deleteFile();
+        const auto summary = count == 1 ? juce::String() :
+            "Saved " + juce::String (saved.size()) + "/" + juce::String (count) + ". ";
+        return fail (summary + errors.joinIntoString ("\n"));
+    }
+    enrichedCache.replaceWithText (juce::JSON::toString (songs));
     result.file = saved.getFirst();
+    result.state = ImportState::Downloaded;
     result.progress = 1.0;
-    if (saved.size() == 1 && count == 1)
-    {
-        result.state = ImportState::Downloaded;
-        result.message = "Saved to " + saved.getFirst().getFullPathName();
-    }
-    else
-    {
-        result.trackCount = saved.size();
-        result.state = saved.size() < count ? ImportState::Failed : ImportState::Downloaded;
-        result.message = "Saved " + juce::String (saved.size()) + " of " + juce::String (count)
-                       + " verified MP3 files to " + folder.getFullPathName();
-        if (skippedSummary.isNotEmpty())
-            result.message += ". Skipped: " + skippedSummary;
-        if (result.state == ImportState::Failed)
-            result.message += ". Some tracks had no accurate original match.";
-    }
+    result.trackCount = saved.size();
+    result.message = count == 1 ? "Saved to " + result.file.getFullPathName()
+                                : "Saved " + juce::String (count) + " MP3 files to " + folder.getFullPathName();
+    if (skippedSummary.isNotEmpty()) result.message += ". Skipped: " + skippedSummary;
     set (result);
 }
 } // namespace nbridge

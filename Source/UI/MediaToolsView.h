@@ -105,6 +105,8 @@ class ResultLabel final : public juce::Label
 {
 public:
     void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    juce::String diagnostic;
 };
 
 // One entry of a result list. Both Link Import (downloaded files) and

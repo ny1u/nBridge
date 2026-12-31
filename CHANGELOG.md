@@ -2,6 +2,11 @@
 
 ## 1.0.0 — 2026-12-14
 
+### Spotify import update
+
+- Spotify matches now use the same bundled yt-dlp as YouTube links on Windows and macOS. FFmpeg adds tags and available artwork without re-encoding the MP3.
+- Click the red import message to copy the error details.
+
 ### Release preparation
 
 - Unified nBridge typography, controls and responsive layout with nCorpus
