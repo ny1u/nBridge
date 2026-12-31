@@ -1,21 +1,15 @@
-# nBridge 1.0.0 release gates
+# nBridge 1.0 · ny1u
 
-Results for the earlier 1.1.0 candidate do not establish validation of the renumbered binaries.
+Route system audio or a single application into your DAW. Choose a device or app, start capture and set Input Gain with the meter. Route the plug-in output to a recording track to keep a take. Media Tools can import supported links and convert local video to MP3 at 128, 192, 256 or 320 kbps.
 
-Local candidates only. Do not tag, publish, or grant redistribution rights before owner approval.
+Start with monitoring off to avoid feedback. App capture is experimental on Windows 10. On Mac grant the host screen and system audio recording permission. Link import depends on the network and site availability. Spotify links are matched using metadata. Use material you have permission to capture. Back up any 1.1.0 preview before installing this lower-numbered release. Automatic downgrade and full DAW project recall are unverified. The manual Mac download contains VST3. Use the PKG for AU.
 
-## Windows x64
+Windows 10 2004+ or 11 x64 with a 64-bit VST3 host. Apple Silicon with a native host and macOS 14+. No Intel Mac build.
 
-Use BUILD.md and scripts/Package-Windows.ps1. Keep the existing AppId and class IDs. Deliver nBridge-Windows-x64-Setup.exe, nBridge-Windows-x64-VST3.zip and SHA256SUMS.txt. The manual archive contains the full bundle, including notices, and Manual-Install.txt. Test both languages, custom paths, same-version upgrade and removal in a disposable Windows VM with a saved preference fixture. Validate existing FL Studio projects, routing, window restoration, cross-process drag and long sessions on Windows 10 and 11. Never package user media, cache or logs.
+1. Quit your DAW. Back up projects and previous versions outside scan folders.
+2. Choose one method. Run the EXE or PKG, or extract the manual ZIP and copy the whole .vst3 folder to C:\Program Files\Common Files\VST3 on Windows or ~/Library/Audio/Plug-Ins/VST3 on Mac.
+3. For Logic use the AU from the PKG. Manual archives include AU where provided. Copy .component to ~/Library/Audio/Plug-Ins/Components. Restart the host and rescan.
 
-## macOS arm64
+Windows installers are unsigned. Mac plug-ins use ad hoc signing. Packages are unsigned and not notarized. Gatekeeper may block installation. Verify the SHA-256 checksum and keep system protections enabled.
 
-The 1.1.0 ARM64 VST3 and AU archives and PKG passed native checks on macOS 26.7.3 with Xcode 26.6. Both formats passed pluginval level 10. The Steinberg validator passed 47/47 and auval passed. Default and custom installation paths and the VST3-only choice were verified. A separate Apple Silicon test of the production ScreenCaptureKit backend verified the system mix and per-application isolation using two independent test applications at 440 Hz and 1000 Hz. Both channels passed at 48 kHz with no dropped frames. The bundles use ad hoc signatures. The installer is unsigned and the packages are not notarized. See BUILD.md for the private verification workflow.
-
-Test at least one real Apple Silicon Mac with both formats before distribution. Test denial and regrant, device changes, app restart, recording while the editor is closed, multiple instances and DAW shutdown. Inspect audio routing separately for out-of-process AU hosting. ScreenCaptureKit excludes the current process only. The controlled signal test does not cover DAW routing or helper processes in third-party applications. Verify signatures and notarization separately.
-
-## Publication
-
-Review THIRD_PARTY_NOTICES.md. Apply AGPL-3.0-only to the original code, confirm artwork rights, inventory all helper and codec dependencies and prepare matching source and notices for redistributable binaries. Keep the source archive separate from release binaries. Review the allowlist and hashes before publication. No credentials, signing keys, account cookies, test logs, build directories or local absolute developer paths belong in the repository.
-
-The bundle component manifest describes installation destinations and product identity. Install each complete bundle without renaming it. Share no helper files or user settings across products. Keep macOS targets disabled in the shared installer until verified.
+Original code © ny1u · [AGPL-3.0-only](https://github.com/ny1u/nBridge/blob/v1.0.0/LICENSE) · [Third-party notices](https://github.com/ny1u/nBridge/blob/v1.0.0/THIRD_PARTY_NOTICES.md)
