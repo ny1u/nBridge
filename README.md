@@ -42,3 +42,11 @@ cmake --build build --config Release --target nBridge_VST3 --parallel 3
 Original code © ny1u · [AGPL-3.0-only](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 [Telegram](https://t.me/ny1u2007) · [GitHub](https://github.com/ny1u) · [YouTube](https://youtube.com/@ny1u) · [SoundCloud](https://soundcloud.com/ny1u)
+
+
+## Credits and media support
+
+[Original logo by ny1u](ARTWORK.md) · [Dependency notices](DEPENDENCY_NOTICES.txt). The Windows FFmpeg provider supports Windows 10 22H2 or later. Media Tools on earlier builds are unverified.
+
+
+[Rebuilding media helpers](MEDIA_BUILD.md) · [Source index](docs/Source-index.csv) · [Helper SHA-256](docs/Helper-SHA256.json) · [Packaged Python metadata](docs/Python-packages.csv)

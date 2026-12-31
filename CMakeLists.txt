@@ -186,7 +186,7 @@ if(WIN32)
 install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/nBridge_artefacts/$<CONFIG>/VST3/nBridge.vst3"
         DESTINATION "."
         COMPONENT nBridge)
-install(FILES LICENSE COPYING.txt JUCE-LICENSE.txt VST3-SDK-LICENSE.txt THIRD_PARTY_NOTICES.md
+install(FILES LICENSE COPYING.txt JUCE-LICENSE.txt VST3-SDK-LICENSE.txt THIRD_PARTY_NOTICES.md DEPENDENCY_NOTICES.txt
         DESTINATION "nBridge.vst3/Contents/Resources" COMPONENT nBridge)
 install(FILES Resources/fonts/OFL.txt
         DESTINATION "nBridge.vst3/Contents/Resources"

@@ -149,3 +149,6 @@ Hann-windowed blocks per channel. At least nine must pass. Expected tones
 must exceed -50 dBFS, an excluded tone must be over 40 dB below the selected
 tone, and both must fall below -65 dBFS after exit. Logs show median peak
 amplitudes with a -120 dBFS reporting floor.
+
+
+[Rebuilding media helpers](MEDIA_BUILD.md) · [Source index](docs/Source-index.csv) · [Helper SHA-256](docs/Helper-SHA256.json) · [Packaged Python metadata](docs/Python-packages.csv)

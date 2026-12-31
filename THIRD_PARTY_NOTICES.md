@@ -76,17 +76,37 @@ The original code is AGPL-3.0-only. See LICENSE and COPYING.txt. This build uses
 
 ## nBridge logo
 
-The dog logo in `Resources/images/logo.png` is the artwork supplied with the
-nBridge project. No separate third-party license or provenance document was
-found in this tree. **The author should confirm ownership/permission before the
-public repository and branded installer are published.**
+The dog logo in Resources/images/logo.png was created by ny1u for nBridge.
+Authorship confirmed by ny1u on 31 December 2026. The code license remains
+unchanged. This statement does not introduce a separate artwork license.
 
 ## macOS helpers
 
-The macOS build uses FFmpeg 9.1 with static LAME and Opus, yt-dlp_macos
-2026.12.12 and spotDL 4.6.0 for Darwin. FFmpeg and LAME use the LGPL,
-Opus uses a BSD-style license with additional patent grants. See
-https://opus-codec.org/license/ and https://lame.sourceforge.io/.
-Keep all helper build recipes, matching source archives, relinkable materials
-where required, and notices for bundled Python runtimes and dependencies.
-This is a distribution checklist, not evidence that these obligations are met.
+Apple Silicon builds include FFmpeg and ffprobe from FFmpeg n9.1
+(74e4393595cf2b5857f0da925c4e0dd74ea306e5), LAME 3.100 and Opus 1.5.2.
+See mac/dependencies.sh for the static build and link commands. The system
+provides zlib. FFmpeg and LAME use the LGPL. Opus carries a BSD-style
+license and additional patent grants. See https://opus-codec.org/license/.
+The other helpers are yt-dlp_macos 2026.12.12 and spotDL 4.6.0 for Darwin.
+
+## Corresponding source and notices
+
+The separate media processes retain their own licenses. The Python bundles
+include components under additional terms including GPL. See
+DEPENDENCY_NOTICES.txt for upstream texts, credits and build dependencies.
+PyInstaller's exception applies to its bootloader as described in its COPYING
+file. It does not replace the licenses of packaged libraries.
+
+Source and build materials are distributed alongside the plug-in under
+nBundle-1.0-Media-Sources.zip, nBridge-1.0-Windows-FFmpeg-Sources.zip
+and nBridge-1.0-Python-Sources.zip. Read Evidence/REBUILD.md and
+Evidence/Source-index.csv in the Media archive for revision provenance,
+relinking instructions and remaining verification limits. For the preserved
+Mac build the accompanying notices supersede the earlier logo verification
+request inside the signed bundle. Keep the notices archive with the PKG.
+
+FFmpeg is a separate LGPL program. Its source, patches and build recipes
+are supplied for modification and rebuilding. No additional restriction
+on debugging modifications or replacing these helpers is imposed by ny1u.
+Reference terms: https://ffmpeg.org/legal.html and
+https://www.gnu.org/licenses/lgpl-3.0.html.

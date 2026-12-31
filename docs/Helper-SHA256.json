@@ -1,0 +1,9 @@
+{
+  "Windows-ffmpeg": "6e1e81c2a3968d6bc365a6ee2acd00578e8882751bd25b68ddbf13062b15d15d",
+  "Windows-spotdl": "e674030c3337cd74120a3a086887ce1a5195765cfc17e1971a2807e0a398b505",
+  "Windows-yt-dlp": "ac8abef21e2c2a6a341cff7969b05497aad40390b22beb5ab1bd1cdcf8792df5",
+  "macOS-ffmpeg": "18cc39aa918199504318243595e20c3cd7bba6f3b5d74f5df532c51818a040ac",
+  "macOS-yt-dlp": "563b972073e56b5d3f1e4305cca91d3c55adac2d6dddf9aa69cd11bed6602b86",
+  "macOS-ffprobe": "8d2ceaad862608b66c6eb78f1fe4146258922089bb1dce2f2d3d82b4f0fd5209",
+  "macOS-spotdl": "0141138a58c2df8c6eca97659871e66bad2cb7a6588fb32425d9f1f0423ae295"
+}

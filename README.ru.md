@@ -31,3 +31,8 @@ EXE и PKG не подписаны издателем. Подпись плаги
 Если у вас тестовая 1.1.0, переход на 1.0 понижает версию. Автоматический откат не проверен. В ручном ZIP для Mac доступен VST3, AU входит в PKG.
 
 Original code © ny1u · [AGPL-3.0-only](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+
+## Компоненты и графика
+
+Автор логотипа nBridge — ny1u. [Уведомления](THIRD_PARTY_NOTICES.md) · [Лицензии зависимостей](DEPENDENCY_NOTICES.txt). Для Windows Media Tools разработчики FFmpeg-Builds указывают Windows 10 22H2 и новее. Для более ранних систем работа медиатулов не подтверждена.

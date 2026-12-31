@@ -1,0 +1,25 @@
+Helper,Package,Version,Matching source
+macOS-spotdl,click,8.3.3,Python/click-8.3.3.tar.gz
+macOS-spotdl,curl_cffi,0.15.0,Python/curl_cffi-0.15.0.tar.gz
+macOS-spotdl,MarkupSafe,3.0.4,Python/markupsafe-3.0.4.tar.gz
+macOS-spotdl,opentelemetry-api,1.45.1,Python/opentelemetry_api-1.45.1.tar.gz
+macOS-spotdl,pydantic,2.14.1,Python/pydantic-2.14.1.tar.gz
+macOS-spotdl,pymongo,4.19.0,Python/pymongo-4.19.0.tar.gz
+macOS-spotdl,redis,7.4.0,Python/redis-7.4.0.tar.gz
+macOS-spotdl,spotapi,1.2.8,Python/spotapi-1.2.8.tar.gz
+macOS-spotdl,websockets,14.2,Python/websockets-14.2.tar.gz
+macOS-spotdl,ytmusicapi,1.12.1,Python/ytmusicapi-1.12.1.tar.gz
+macOS-yt-dlp,curl_cffi,0.17.0,Python/curl_cffi-0.17.0.tar.gz
+macOS-yt-dlp,websockets,17.4,Python/websockets-17.4.tar.gz
+Windows-spotdl,click,8.3.3,Python/click-8.3.3.tar.gz
+Windows-spotdl,curl_cffi,0.15.0,Python/curl_cffi-0.15.0.tar.gz
+Windows-spotdl,MarkupSafe,3.0.4,Python/markupsafe-3.0.4.tar.gz
+Windows-spotdl,opentelemetry-api,1.45.1,Python/opentelemetry_api-1.45.1.tar.gz
+Windows-spotdl,pydantic,2.14.1,Python/pydantic-2.14.1.tar.gz
+Windows-spotdl,pymongo,4.19.0,Python/pymongo-4.19.0.tar.gz
+Windows-spotdl,redis,7.4.0,Python/redis-7.4.0.tar.gz
+Windows-spotdl,spotapi,1.2.8,Python/spotapi-1.2.8.tar.gz
+Windows-spotdl,websockets,14.2,Python/websockets-14.2.tar.gz
+Windows-spotdl,ytmusicapi,1.12.1,Python/ytmusicapi-1.12.1.tar.gz
+Windows-yt-dlp,curl_cffi,0.17.0,Python/curl_cffi-0.17.0.tar.gz
+Windows-yt-dlp,websockets,17.4,Python/websockets-17.4.tar.gz

@@ -20,7 +20,7 @@ for spec in VST3:vst3:VST3 AU:component:Components; do
   helpers="$bundle/Contents/Helpers"
   resources="$bundle/Contents/Resources"
   mkdir -p "$helpers" "$resources" "$stage/$dir"
-  cp LICENSE COPYING.txt JUCE-LICENSE.txt VST3-SDK-LICENSE.txt Resources/fonts/OFL.txt Resources/bin/{yt-dlp-LICENSE,spotdl-LICENSE,GPLv3}.txt THIRD_PARTY_NOTICES.md build/tools/{COPYING.LGPLv2.1,codec-versions.txt} "$resources/"
+  cp LICENSE COPYING.txt DEPENDENCY_NOTICES.txt JUCE-LICENSE.txt VST3-SDK-LICENSE.txt Resources/fonts/OFL.txt Resources/bin/{yt-dlp-LICENSE,spotdl-LICENSE,GPLv3}.txt THIRD_PARTY_NOTICES.md build/tools/{COPYING.LGPLv2.1,codec-versions.txt} "$resources/"
   cp build/tools/{ffmpeg,ffprobe,spotdl,yt-dlp} "$helpers/"
   for f in "$helpers"/* "$bundle/Contents/MacOS/nBridge"; do
     lipo "$f" -verify_arch arm64
